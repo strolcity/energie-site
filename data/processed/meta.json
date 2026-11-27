@@ -1,0 +1,28 @@
+{
+ "generated_at": "2026-11-27T08:22:16+00:00",
+ "source": "RTE - éCO2mix national (via ODRÉ, opendata.reseaux-energies.fr)",
+ "datasets": [
+  "eco2mix-national-cons-def",
+  "eco2mix-national-tr"
+ ],
+ "columns_used": {
+  "cons": "consommation",
+  "nuc": "nucleaire",
+  "solar": "solaire",
+  "hydro": "hydraulique",
+  "bio": "bioenergies",
+  "coal": "charbon",
+  "oil": "fioul",
+  "co2": "taux_co2",
+  "wind": "eolien",
+  "gas": "gaz",
+  "pump": "pompage (valeur absolue)",
+  "net_export": "-ech_physiques"
+ },
+ "time_step": "30 min (le temps réel 15 min est moyenné)",
+ "notes": [
+  "Les données récentes sont 'temps réel' et seront remplacées par des données consolidées.",
+  "Les échanges sont les échanges PHYSIQUES (éCO2mix), qui diffèrent légèrement du solde commercial publié par RTE.",
+  "L'écrêtement et la modulation ne figurent pas dans éCO2mix : voir les bilans RTE."
+ ]
+}

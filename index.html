@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Que fait l’électricité française à midi ?</title>
+<meta name="description" content="Les données de RTE ramenées à une journée moyenne de printemps : solaire, nucléaire, consommation, exportations.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Literata:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --paper:#f5f7f6; --ink:#16231f; --muted:#56655f; --line:#d5ddd9; --panel:#ffffff;
+  --nuc:#3a4fb5; --solar:#d98e04; --wind:#14899a; --exp:#b5483a; --hydro:#6aa3d9; --gas:#8a6d5a; --bio:#6b8f4e;
+  --sans:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --serif:"Literata",Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:1.05rem/1.65 var(--serif)}
+main{max-width:64rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+h1,h2{font-family:var(--sans);line-height:1.15;margin:0}
+h1{font-size:clamp(2rem,5.5vw,3.4rem);font-weight:700;max-width:18ch;letter-spacing:-.01em}
+h2{font-size:1.5rem;font-weight:700;margin-top:4rem}
+p{max-width:62ch;margin:.9rem 0}
+.lead{color:var(--muted);font-size:1.12rem}
+.controls{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.75rem 0 .75rem}
+.controls button{font:500 .95rem var(--sans);padding:.45rem .9rem;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:.4rem;cursor:pointer}
+.controls button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--wind);outline-offset:2px}
+.chart{background:var(--panel);border:1px solid var(--line);border-radius:.5rem;padding:1rem;height:min(26rem,70vw);min-height:19rem}
+.takeaway{border-left:4px solid var(--solar);padding-left:1rem;margin-top:1.25rem;font-size:1.08rem}
+.note{color:var(--muted);font-size:.92rem}
+footer{margin-top:4rem;padding-top:1.25rem;border-top:1px solid var(--line);color:var(--muted);font-size:.92rem}
+.err{background:#fbeceb;border:1px solid var(--exp);padding:1rem;border-radius:.4rem}
+</style>
+</head>
+<body>
+<main>
+  <h1>Que fait l’électricité française à midi ?</h1>
+  <p class="lead">Les données de RTE, mesurées toutes les demi-heures, ramenées à une journée moyenne d’avril à juin. Choisissez une année.</p>
+
+  <div class="controls" id="years" role="group" aria-label="Année"></div>
+  <div class="chart"><canvas id="spring" role="img" aria-label="Production et consommation d’électricité au fil d’une journée moyenne de printemps"></canvas></div>
+  <p class="takeaway" id="spring-text"></p>
+  <p class="note">Gigawatts (GW) : une puissance, à chaque heure de la journée. Un réacteur récent en fournit environ 1,5.</p>
+
+  <h2>Ce que la France produit, année par année</h2>
+  <div class="chart"><canvas id="annual" role="img" aria-label="Production annuelle d’électricité par filière"></canvas></div>
+  <p class="takeaway" id="annual-text"></p>
+  <p class="note">Térawattheures (TWh) : une énergie, sur toute l’année. 1 TWh = 1 milliard de kWh.</p>
+
+  <div id="error"></div>
+
+  <footer>
+    <p><strong>Source.</strong> RTE, éCO2mix national, via le portail ODRÉ. <span id="gen"></span></p>
+    <p><strong>Limites.</strong> Les données les plus récentes sont « temps réel » et seront corrigées. La baisse du nucléaire à midi reflète en partie sa modulation, mais éCO2mix ne la mesure pas directement : ni l’écrêtement ni les prix négatifs n’y figurent. Les échanges sont des flux physiques, légèrement différents du solde commercial publié par RTE.</p>
+  </footer>
+</main>
+
+<script>
+const COL = {nuc:'#3a4fb5',solar:'#d98e04',wind:'#14899a',cons:'#16231f',exp:'#b5483a',hydro:'#6aa3d9',gas:'#8a6d5a',bio:'#6b8f4e'};
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+Chart.defaults.font.family = '"Archivo",system-ui,sans-serif';
+Chart.defaults.animation = reduce ? false : {duration:300};
+const nf = (n,d=0) => Number(n).toLocaleString('fr-FR',{maximumFractionDigits:d});
+
+async function getJSON(p){
+  const r = await fetch(p);
+  if(!r.ok) throw new Error(p + ' : HTTP ' + r.status);
+  return r.json();
+}
+
+let springChart;
+function drawSpring(profile, year){
+  const p = profile[year];
+  const labels = p.hours.map(h => h + ' h');
+  const ds = [
+    {label:'Consommation', data:p.cons_gw, borderColor:COL.cons, borderWidth:3},
+    {label:'Nucléaire', data:p.nuc_gw, borderColor:COL.nuc},
+    {label:'Solaire', data:p.solar_gw, borderColor:COL.solar},
+    {label:'Éolien', data:p.wind_gw, borderColor:COL.wind},
+    {label:'Exportations nettes', data:p.net_export_gw, borderColor:COL.exp, borderDash:[6,4]}
+  ].map(d => ({...d, pointRadius:0, tension:.25, borderWidth:d.borderWidth||2}));
+  if(springChart){ springChart.data.labels = labels; springChart.data.datasets = ds; springChart.update(); }
+  else springChart = new Chart('spring', {type:'line', data:{labels, datasets:ds}, options:{
+    maintainAspectRatio:false, interaction:{mode:'index', intersect:false},
+    scales:{y:{title:{display:true,text:'GW'}}, x:{ticks:{maxTicksLimit:12}}},
+    plugins:{legend:{position:'bottom'}, tooltip:{callbacks:{label:c => c.dataset.label + ' : ' + nf(c.parsed.y,1) + ' GW'}}}}});
+
+  const i4 = p.hours.indexOf(4), i13 = p.hours.indexOf(13);
+  const dn = p.nuc_gw[i13] - p.nuc_gw[i4];
+  const nucTxt = Math.abs(dn) < 1
+    ? 'Le nucléaire reste à peu près stable (' + nf(p.nuc_gw[i13]) + ' GW).'
+    : 'Le nucléaire passe de ' + nf(p.nuc_gw[i4]) + ' GW à 4 h à ' + nf(p.nuc_gw[i13]) + ' GW à 13 h (' + (dn<0?'−':'+') + nf(Math.abs(dn)) + ' GW).';
+  document.getElementById('spring-text').textContent =
+    'Au printemps ' + year + ', à 13 h, le solaire fournit en moyenne ' + nf(p.solar_gw[i13]) + ' GW. ' + nucTxt +
+    ' La France exporte alors ' + nf(p.net_export_gw[i13]) + ' GW en moyenne, pour une consommation de ' + nf(p.cons_gw[i13]) + ' GW.';
+}
+
+function drawAnnual(annual){
+  const years = Object.keys(annual).sort();
+  const labels = years.map(y => annual[y].partial ? y + ' (partiel)' : y);
+  const series = [['Nucléaire','nuc_twh',COL.nuc],['Hydraulique','hydro_twh',COL.hydro],['Éolien','wind_twh',COL.wind],
+                  ['Solaire','solar_twh',COL.solar],['Bioénergies','bio_twh',COL.bio],['Gaz','gas_twh',COL.gas]];
+  new Chart('annual', {type:'bar', data:{labels, datasets:series.map(([l,k,c]) => ({label:l, data:years.map(y => annual[y][k]), backgroundColor:c}))},
+    options:{maintainAspectRatio:false, scales:{x:{stacked:true}, y:{stacked:true, title:{display:true,text:'TWh'}}},
+      plugins:{legend:{position:'bottom'}, tooltip:{callbacks:{label:c => c.dataset.label + ' : ' + nf(c.parsed.y,1) + ' TWh'}}}}});
+  const full = years.filter(y => !annual[y].partial).pop();
+  const a = annual[full];
+  document.getElementById('annual-text').textContent =
+    'En ' + full + ', le nucléaire a produit ' + nf(a.nuc_twh) + ' TWh, l’éolien ' + nf(a.wind_twh) + ', le solaire ' + nf(a.solar_twh) +
+    '. La France a exporté ' + nf(a.net_export_twh) + ' TWh de plus qu’elle n’en a importé.';
+}
+
+(async function(){
+  try{
+    const [profile, annual, meta] = await Promise.all([
+      getJSON('data/processed/spring_profile.json'), getJSON('data/processed/annual_mix.json'), getJSON('data/processed/meta.json')]);
+    const years = Object.keys(profile).sort();
+    const box = document.getElementById('years');
+    years.forEach(y => {
+      const b = document.createElement('button');
+      b.textContent = y; b.type = 'button';
+      b.onclick = () => { box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); drawSpring(profile, y); };
+      box.appendChild(b);
+    });
+    const last = box.lastElementChild; last.click();
+    drawAnnual(annual);
+    document.getElementById('gen').textContent = 'Données calculées le ' + new Date(meta.generated_at).toLocaleDateString('fr-FR') + '.';
+  }catch(e){
+    document.getElementById('error').innerHTML = '<p class="err"><strong>Impossible de charger les données.</strong> ' + e.message +
+      '<br>En local, ouvrez la page via un serveur (<code>python -m http.server 8000</code>), pas en double-cliquant sur le fichier.</p>';
+  }
+})();
+</script>
+</body>
+</html>

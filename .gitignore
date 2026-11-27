@@ -1,0 +1,13 @@
+# Environnement Python
+.venv/
+__pycache__/
+*.pyc
+
+# Données brutes volumineuses : on ne les versionne pas (on les retélécharge)
+data/raw/*
+!data/raw/.gitkeep
+
+# VS Code / système
+.vscode/
+.DS_Store
+Thumbs.db
