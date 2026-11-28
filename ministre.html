@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Et si on fermait un réacteur ?</title>
+<meta name="description" content="Combien d’éoliennes, de panneaux solaires, de batteries et de centrales à gaz pour remplacer un réacteur ? Des ordres de grandeur calculés avec les données réelles de RTE.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Literata:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f5f7f6;--ink:#16231f;--muted:#56655f;--line:#d5ddd9;--panel:#fff;--nuc:#3a4fb5;--solar:#d98e04;--wind:#14899a;--warn:#b5483a;
+--sans:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;--serif:"Literata",Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1.05rem/1.65 var(--serif)}
+main{max-width:64rem;margin:0 auto;padding:2rem 1.25rem 4rem}
+a{color:var(--nuc)}
+h1,h2,h3,label,button,th{font-family:var(--sans)}
+h1{font-size:clamp(2rem,5.5vw,3.2rem);line-height:1.12;margin:.6rem 0;max-width:26ch}
+h2{font-size:1.4rem;margin:3rem 0 .5rem}
+p{max-width:62ch;margin:.8rem 0}
+.lead{color:var(--muted);font-size:1.1rem}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:.5rem;padding:1.25rem}
+.grid{display:grid;gap:1.25rem;grid-template-columns:1fr}
+@media(min-width:800px){.grid{grid-template-columns:20rem 1fr;align-items:start}}
+.field{margin-bottom:1.1rem}
+.field>label,.field>span.l{font-family:var(--sans);display:block;font-weight:700;font-size:.95rem;margin-bottom:.35rem}
+input[type=number],select{font:1rem var(--sans);padding:.45rem .6rem;border:1px solid var(--line);border-radius:.35rem;background:#fff;color:var(--ink);width:100%}
+.btns{display:flex;flex-wrap:wrap;gap:.4rem}
+.btns button{font:500 .88rem var(--sans);padding:.4rem .7rem;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:.35rem;cursor:pointer;text-align:left}
+.btns button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--wind);outline-offset:2px}
+.res{display:grid;gap:0}
+.row{padding:.9rem 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row h3{margin:0;font-size:.95rem;color:var(--muted);font-weight:500}
+.row .v{font:700 1.5rem/1.25 var(--sans);margin:.1rem 0}
+.row .how{font-size:.86rem;color:var(--muted);margin:0;max-width:none}
+.row .cmp{font-size:.95rem;margin:.15rem 0 0;max-width:none}
+.warn{border-left:4px solid var(--solar);padding:.2rem 0 .2rem 1rem;margin:1.5rem 0}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:.5rem .4rem;border-bottom:1px solid var(--line);vertical-align:middle}
+td input{max-width:7rem}
+.tag{font:500 .78rem var(--sans);color:var(--warn);white-space:nowrap}
+.scroll{overflow-x:auto}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line);color:var(--muted);font-size:.92rem}
+.err{background:#fbeceb;border:1px solid var(--warn);padding:1rem;border-radius:.4rem}
+</style>
+</head>
+<body>
+<main>
+  <a href="index.html">← Retour à l’accueil</a>
+  <h1>Et si on fermait un réacteur ?</h1>
+  <p class="lead">Combien faudrait-il d’éoliennes, de panneaux solaires, de batteries ou de centrales à gaz pour compenser ? Les facteurs de charge viennent des mesures réelles de RTE ; chaque hypothèse reste modifiable.</p>
+
+  <div class="grid">
+    <section class="panel" aria-label="Vos choix">
+      <div class="field"><label for="nb">Nombre de réacteurs fermés</label><input id="nb" type="number" min="1" max="30" value="1"></div>
+      <div class="field"><label for="pw">Puissance d’un réacteur</label>
+        <select id="pw"><option value="900">900 MW</option><option value="1300" selected>1 300 MW</option><option value="1450">1 450 MW</option><option value="1650">1 650 MW (EPR)</option></select></div>
+      <div class="field"><span class="l">Production réelle du réacteur</span>
+        <div class="btns" id="cfbtn"></div>
+        <label for="cf" style="font-weight:500;margin-top:.5rem">Facteur de charge (%)</label><input id="cf" type="number" min="10" max="100" step="0.1"></div>
+      <div class="field"><span class="l">Remplacé par</span>
+        <div class="btns" id="rep"></div></div>
+    </section>
+
+    <section class="panel res" id="results" aria-live="polite"></section>
+  </div>
+
+  <div class="warn">
+    <p><strong>Ce que ce calcul ne dit pas.</strong> Il égale l’énergie produite sur l’année, pas la puissance disponible à chaque heure. C’est justement pour cela que les lignes « batteries » et « gaz » existent. Ces ordres de grandeur ne disent pas si c’est possible ou souhaitable : ils permettent d’en discuter chiffres en main. Une simulation heure par heure suivra.</p>
+  </div>
+
+  <h2>Les hypothèses</h2>
+  <p>Les facteurs de charge sont mesurés (RTE, 2012 à <span id="lastyear"></span>). Les autres valeurs sont des hypothèses provisoires, signalées « à sourcer » : changez-les pour voir l’effet.</p>
+  <div class="panel scroll"><table id="hyp"></table></div>
+
+  <div id="error"></div>
+  <footer><p><strong>Source.</strong> RTE, production annuelle et parc installé par filière, via ODRÉ (Licence Ouverte 2.0). Facteur de charge = énergie produite ÷ (puissance moyenne installée × 8 760 h).</p></footer>
+</main>
+
+<script>
+const H = 8760;
+const nf = (n,d=0) => Number(n).toLocaleString('fr-FR',{maximumFractionDigits:d});
+const big = n => n >= 1e6 ? nf(n/1e6,1) + ' millions' : nf(n);
+const $ = id => document.getElementById(id);
+
+// hypothèses modifiables (valeur, unité, libellé)
+const HYP = {
+  turbine:{v:3, u:'MW', l:'Puissance d’une éolienne'},
+  panel:{v:400, u:'W', l:'Puissance d’un panneau solaire'},
+  haPV:{v:1.5, u:'ha/MW', l:'Terrain par MW de solaire au sol'},
+  km2W:{v:0.1, u:'km²/MW', l:'Terrain par MW d’éolien (espacement, dont une infime part est occupée)'},
+  hrs:{v:4, u:'heures', l:'Autonomie des batteries'},
+  gasU:{v:430, u:'MW', l:'Puissance d’une centrale à gaz'},
+  newR:{v:1650, u:'MW', l:'Puissance d’un nouveau réacteur'},
+  crW:{v:10, u:'%', l:'Puissance garantie par l’éolien aux heures critiques'},
+  crS:{v:0, u:'%', l:'Puissance garantie par le solaire (pointe hivernale du soir)'},
+  crN:{v:100, u:'%', l:'Puissance garantie par un réacteur'}
+};
+const REP = {wind:'Éolien', solar:'Solaire', nuc:'Nouveau réacteur'};
+let D, rep = 'wind', last;
+
+function setup(F){
+  D = F; last = String(Math.max(...F.annees));
+  $('lastyear').textContent = last;
+  const s = F.synthese.nucleaire;
+  const presets = [['Moyenne ' + F.annees[0] + '-' + last, s.fc_moyen], ['Pire année (' + s.annee_min + ')', s.fc_min], ['Meilleure année (' + s.annee_max + ')', s.fc_max]];
+  presets.forEach(([t,v]) => {
+    const b = document.createElement('button'); b.type = 'button';
+    b.textContent = t + ' : ' + nf(v*100,1) + ' %'; b.dataset.v = v*100;
+    b.onclick = () => { $('cf').value = nf(v*100,1).replace(',','.'); mark(); calc(); };
+    $('cfbtn').appendChild(b);
+  });
+  $('cf').value = nf(s.fc_moyen*100,1).replace(',','.');
+  Object.entries(REP).forEach(([k,t]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.dataset.k = k;
+    b.onclick = () => { rep = k; markRep(); calc(); };
+    $('rep').appendChild(b);
+  });
+  $('hyp').innerHTML = '<tr><th>Hypothèse</th><th>Valeur</th><th>Statut</th></tr>' + Object.entries(HYP).map(([k,h]) =>
+    '<tr><td><label for="h_'+k+'">'+h.l+'</label></td><td><input id="h_'+k+'" type="number" step="any" min="0" value="'+h.v+'"> '+h.u+'</td><td class="tag">à sourcer</td></tr>').join('');
+  document.querySelectorAll('input,select').forEach(e => e.addEventListener('input', () => { mark(); calc(); }));
+  markRep(); mark(); calc();
+}
+function mark(){ document.querySelectorAll('#cfbtn button').forEach(b => b.setAttribute('aria-pressed', Math.abs(parseFloat($('cf').value) - parseFloat(b.dataset.v)) < 0.06)); }
+function markRep(){ document.querySelectorAll('#rep button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === rep)); }
+const hv = k => parseFloat($('h_'+k).value) || 0;
+
+function calc(){
+  const nb = Math.max(1, parseFloat($('nb').value) || 1), P = parseFloat($('pw').value), cf = (parseFloat($('cf').value) || 0)/100;
+  const lostMW = nb*P, avgMW = lostMW*cf, E = avgMW*H/1e6;
+  const fcOf = {wind:D.synthese.eolien.fc_moyen, solar:D.synthese.solaire.fc_moyen, nuc:D.synthese.nucleaire.fc_moyen}[rep];
+  const instMW = avgMW / fcOf;
+  const fleet = {wind:D.filieres.eolien.parc_fin_mw[last], solar:D.filieres.solaire.parc_fin_mw[last], nuc:D.filieres.nucleaire.parc_fin_mw[last]}[rep];
+  const gasFleet = D.filieres.gaz.parc_fin_mw[last];
+  const nucProd = D.filieres.nucleaire.production_twh[last];
+  const cred = {wind:hv('crW'), solar:hv('crS'), nuc:hv('crN')}[rep]/100;
+  const gasMW = Math.max(0, lostMW - instMW*cred);
+  const batMWh = avgMW * hv('hrs');
+
+  let units, surf = '';
+  if(rep === 'wind'){ units = nf(instMW/hv('turbine')) + ' éoliennes de ' + nf(hv('turbine')) + ' MW'; surf = nf(instMW*hv('km2W')) + ' km² de terrain concerné'; }
+  if(rep === 'solar'){ units = big(instMW*1e6/hv('panel')) + ' de panneaux de ' + nf(hv('panel')) + ' W'; surf = nf(instMW*hv('haPV')/100,1) + ' km² de panneaux au sol (' + nf(instMW*hv('haPV')) + ' ha)'; }
+  if(rep === 'nuc'){ units = nf(instMW/hv('newR'),1) + ' réacteurs de ' + nf(hv('newR')) + ' MW'; surf = 'Emprise très faible, hors du calcul'; }
+
+  const R = (t,v,how,cmp) => '<div class="row"><h3>'+t+'</h3><div class="v">'+v+'</div><p class="how">'+how+'</p>'+(cmp?'<p class="cmp">'+cmp+'</p>':'')+'</div>';
+  $('results').innerHTML =
+    R('Énergie perdue chaque année', nf(E,1) + ' TWh', nf(lostMW) + ' MW × ' + nf(cf*100,1) + ' % × ' + nf(H) + ' h', 'Soit ' + nf(100*E/nucProd,1) + ' % de la production nucléaire de ' + last + ' (' + nf(nucProd) + ' TWh).') +
+    R('Puissance moyenne à remplacer', nf(avgMW) + ' MW', nf(lostMW) + ' MW × ' + nf(cf*100,1) + ' %') +
+    R('Capacité à installer (' + REP[rep].toLowerCase() + ')', nf(instMW) + ' MW', nf(avgMW) + ' MW ÷ ' + nf(fcOf*100,1) + ' % (facteur de charge moyen réel RTE)',
+      units + '. C’est ' + nf(100*instMW/fleet) + ' % du parc actuel (' + nf(fleet) + ' MW).') +
+    R('Terrain', surf, rep === 'solar' ? nf(instMW) + ' MW × ' + nf(hv('haPV'),1) + ' ha/MW' : (rep === 'wind' ? nf(instMW) + ' MW × ' + nf(hv('km2W'),2) + ' km²/MW' : '')) +
+    R('Batteries pour tenir ' + nf(hv('hrs')) + ' h', nf(batMWh) + ' MWh', nf(avgMW) + ' MW × ' + nf(hv('hrs')) + ' h', 'Une batterie déplace l’énergie d’une heure à l’autre ; elle ne règle pas les semaines sans vent ni l’hiver.') +
+    R('Gaz de secours pour garantir la puissance', nf(gasMW) + ' MW', nf(lostMW) + ' MW − ' + nf(instMW) + ' MW × ' + nf(cred*100) + ' %',
+      nf(gasMW/hv('gasU'),1) + ' centrales de ' + nf(hv('gasU')) + ' MW, soit ' + nf(100*gasMW/gasFleet) + ' % du parc gaz actuel (' + nf(gasFleet) + ' MW).');
+}
+
+(async function(){
+  try{
+    const r = await fetch('data/processed/facteurs_de_charge.json');
+    if(!r.ok) throw new Error('facteurs_de_charge.json : HTTP ' + r.status);
+    setup(await r.json());
+  }catch(e){
+    $('error').innerHTML = '<p class="err"><strong>Impossible de charger les données.</strong> ' + e.message + '<br>En local, ouvrez la page via un serveur (<code>python -m http.server 8000</code>).</p>';
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+ "prod-national-annuel-filiere": {
+  "titre": "Production nationale annuelle par filière (TWh)",
+  "url": "https://odre.opendatasoft.com/explore/dataset/prod-national-annuel-filiere/",
+  "licence": "Licence Ouverte / Open Licence version 2.0 (Etalab)",
+  "attribution": "RTE (via ODRÉ, Open Data Réseaux Énergies)",
+  "telecharge_le": "2026-11-28T08:56:25+00:00",
+  "remarque": "Le photovoltaïque 2022-2024 a été recalculé (autoconsommation) par RTE."
+ },
+ "parc-prod-par-filiere": {
+  "titre": "Parc national annuel de production par filière (MW au 31 décembre)",
+  "url": "https://odre.opendatasoft.com/explore/dataset/parc-prod-par-filiere/",
+  "licence": "Licence Ouverte / Open Licence version 2.0 (Etalab)",
+  "attribution": "RTE (via ODRÉ, Open Data Réseaux Énergies)",
+  "telecharge_le": "2026-11-28T08:56:25+00:00",
+  "remarque": "Installations raccordées aux réseaux RTE, Enedis, EDF SEI et ELD. Vérifier la dernière année couverte."
+ }
+}
