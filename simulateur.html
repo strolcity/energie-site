@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peut-on tenir toute l’année ?</title>
+<meta name="description" content="Rejouez cinq années de météo et de consommation réelles avec le parc de production de votre choix : heures de déficit, secours, stockage nécessaire.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Literata:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--paper:#f5f7f6;--ink:#16231f;--muted:#56655f;--line:#d5ddd9;--panel:#fff;--nuc:#3a4fb5;--solar:#d98e04;--wind:#14899a;--warn:#b5483a;
+--sans:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;--serif:"Literata",Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1.05rem/1.65 var(--serif)}
+main{max-width:68rem;margin:0 auto;padding:2rem 1.25rem 4rem}
+a{color:var(--nuc)}
+h1,h2,h3,label,button,th,.l{font-family:var(--sans)}
+h1{font-size:clamp(2rem,5.5vw,3.2rem);line-height:1.12;margin:.6rem 0;max-width:24ch}
+h2{font-size:1.4rem;margin:3rem 0 .5rem}
+p{max-width:64ch;margin:.8rem 0}
+.lead{color:var(--muted);font-size:1.1rem}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:.5rem;padding:1.25rem}
+.grid{display:grid;gap:1.25rem;grid-template-columns:1fr}
+@media(min-width:860px){.grid{grid-template-columns:21rem 1fr;align-items:start}}
+.f{margin-bottom:.9rem}.f label,.l{display:block;font-weight:700;font-size:.9rem;margin-bottom:.25rem}
+input[type=number]{font:1rem var(--sans);padding:.4rem .55rem;border:1px solid var(--line);border-radius:.35rem;width:100%;background:#fff;color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.btns{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.9rem}
+.btns button{font:500 .88rem var(--sans);padding:.4rem .7rem;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:.35rem;cursor:pointer}
+.btns button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--wind);outline-offset:2px}
+.sep{border-top:1px solid var(--line);margin:1rem 0 .8rem;padding-top:.7rem;font:700 .95rem var(--sans)}
+.row{padding:.8rem 0;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}
+.row h3{margin:0;font-size:.92rem;color:var(--muted);font-weight:500}
+.row .v{font:700 1.45rem/1.25 var(--sans);margin:.1rem 0}
+.row p{font-size:.88rem;color:var(--muted);margin:0;max-width:none}
+.chart{height:22rem;margin-top:1rem}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:.5rem .4rem;border-bottom:1px solid var(--line)}
+tr.sel td{font-weight:700;background:#eef3f1}
+.scroll{overflow-x:auto}
+.warn{border-left:4px solid var(--solar);padding:.2rem 0 .2rem 1rem;margin:1.5rem 0}
+.note{color:var(--muted);font-size:.92rem}
+.err{background:#fbeceb;border:1px solid var(--warn);padding:1rem;border-radius:.4rem}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line);color:var(--muted);font-size:.92rem}
+</style>
+</head>
+<body>
+<main>
+  <a href="index.html">← Retour à l’accueil</a>
+  <h1>Peut-on tenir toute l’année ?</h1>
+  <p class="lead">Choisissez un parc de production. Le simulateur rejoue, heure par heure, la météo et la consommation réelles de cinq années, et compte les heures où il manque de l’électricité.</p>
+
+  <div class="grid">
+    <section class="panel" aria-label="Réglages">
+      <span class="l">Année rejouée</span><div class="btns" id="years"></div>
+      <span class="l">Points de départ</span><div class="btns" id="presets"></div>
+
+      <div class="f"><label for="demand">Consommation annuelle (TWh)</label><input id="demand" type="number" min="100" step="1"></div>
+      <div class="sep">Production (GW)</div>
+      <div class="two">
+        <div class="f"><label for="nuc">Nucléaire</label><input id="nuc" type="number" min="0" step="0.1"></div>
+        <div class="f"><label for="wind">Éolien</label><input id="wind" type="number" min="0" step="0.1"></div>
+        <div class="f"><label for="solar">Solaire</label><input id="solar" type="number" min="0" step="0.1"></div>
+        <div class="f"><label for="gas">Gaz de secours</label><input id="gas" type="number" min="0" step="0.1"></div>
+      </div>
+      <div class="sep">Stockage court (batteries)</div>
+      <div class="two">
+        <div class="f"><label for="batP">Puissance (GW)</label><input id="batP" type="number" min="0" step="0.1"></div>
+        <div class="f"><label for="batE">Énergie (GWh)</label><input id="batE" type="number" min="0" step="1"></div>
+        <div class="f"><label for="batRT">Rendement (%)</label><input id="batRT" type="number" min="10" max="100" value="85"></div>
+      </div>
+      <div class="sep">Stockage long (hydrogène)</div>
+      <div class="two">
+        <div class="f"><label for="hP">Puissance (GW)</label><input id="hP" type="number" min="0" step="0.1"></div>
+        <div class="f"><label for="hE">Énergie (TWh)</label><input id="hE" type="number" min="0" step="0.1"></div>
+        <div class="f"><label for="hRT">Rendement (%)</label><input id="hRT" type="number" min="10" max="100" value="35"></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="panel" id="results" aria-live="polite"></div>
+      <div class="chart panel"><canvas id="week" role="img" aria-label="Production et consommation pendant la semaine la plus difficile"></canvas></div>
+      <p class="note" id="weektxt"></p>
+    </section>
+  </div>
+
+  <h2>Les cinq années côte à côte</h2>
+  <p>Avec exactement les mêmes réglages, la météo change d’une année à l’autre : une année facile ne prouve rien.</p>
+  <div class="panel scroll"><table id="tbl"></table></div>
+
+  <div class="warn">
+    <p><strong>Ce que suppose ce simulateur.</strong> La France est isolée : aucun import ni export. La consommation est le profil réel mis à l’échelle, alors que le chauffage électrique ou les voitures électriques changeraient sa forme. L’hydraulique et les bioénergies gardent leur profil réel. L’éolien, le solaire et le nucléaire reprennent la production réelle rapportée à la puissance installée de l’année (déjà nette d’écrêtement et de modulation). Le stockage démarre à moitié plein. Les rendements sont des ordres de grandeur à sourcer. Les flexibilités propres à un scénario (effacement, pilotage de la recharge, imports) ne sont pas reprises : à vous de les ajouter avec les curseurs.</p>
+  </div>
+
+  <div id="error"></div>
+  <footer><p><strong>Source.</strong> RTE, éCO2mix national et parc installé, via ODRÉ (Licence Ouverte 2.0). Scénarios : Négawatt 2017 (tableau 77, valeurs 2050) et plan Empreinte 2050 du PCF (version préliminaire de novembre 2023, révision annoncée pour le 14 décembre 2026).</p></footer>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const nf = (n,d=0) => Number(n).toLocaleString('fr-FR',{maximumFractionDigits:d});
+Chart.defaults.font.family = '"Archivo",system-ui,sans-serif';
+Chart.defaults.animation = matchMedia('(prefers-reduced-motion: reduce)').matches ? false : {duration:200};
+const IDS = ['demand','nuc','wind','solar','gas','batP','batE','batRT','hP','hE','hRT'];
+let H, FC, year, chart, demandEdited = false;
+
+function params(){
+  const g = id => parseFloat($(id).value) || 0;
+  return {target:g('demand'), nuc:g('nuc'), wind:g('wind'), solar:g('solar'), gas:g('gas'),
+    batP:g('batP'), batE:g('batE'), batRT:Math.min(1,g('batRT')/100) || 0.01,
+    hP:g('hP'), hE:g('hE')*1000, hRT:Math.min(1,g('hRT')/100) || 0.01};
+}
+
+function sim(Y, p, keep){
+  const n = Y.cons.length, k = p.target / Y.cons_twh;
+  const ec = Math.sqrt(p.batRT), hc = Math.sqrt(p.hRT);
+  let sB = p.batE*0.5, sH = p.hE*0.5;
+  const r = {uns:0, gasE:0, curt:0, hours:0, maxDef:0, dem:0};
+  if(keep){ r.a = {dem:new Float32Array(n), nuc:new Float32Array(n), vre:new Float32Array(n), fix:new Float32Array(n), sto:new Float32Array(n), gas:new Float32Array(n), uns:new Float32Array(n), res:new Float32Array(n)}; }
+  for(let t=0;t<n;t++){
+    const dem = Y.cons[t]*0.1*k, nuc = Y.nuc[t]/1000*p.nuc, vre = Y.wind[t]/1000*p.wind + Y.solar[t]/1000*p.solar, fix = Y.fixed[t]*0.1;
+    let net = nuc+vre+fix-dem, sto = 0, g = 0, u = 0;
+    r.dem += dem;
+    if(net > 0){
+      let c = Math.min(net, p.batP, (p.batE-sB)/ec); if(c>0){sB += c*ec; net -= c;}
+      c = Math.min(net, p.hP, (p.hE-sH)/hc); if(c>0){sH += c*hc; net -= c;}
+      r.curt += net;
+    } else {
+      let d = -net, o = Math.min(d, p.batP, sB*ec); if(o>0){sB -= o/ec; d -= o; sto += o;}
+      o = Math.min(d, p.hP, sH*hc); if(o>0){sH -= o/hc; d -= o; sto += o;}
+      if(d > r.maxDef) r.maxDef = d;
+      g = Math.min(d, p.gas); d -= g; r.gasE += g;
+      if(d > 1e-6){ u = d; r.uns += d; r.hours++; }
+    }
+    if(keep){ const a = r.a; a.dem[t]=dem; a.nuc[t]=nuc; a.vre[t]=vre; a.fix[t]=fix; a.sto[t]=sto; a.gas[t]=g; a.uns[t]=u; a.res[t]=Math.max(0, dem-nuc-vre-fix); }
+  }
+  return r;
+}
+
+// Stockage long seul, puissance illimitée, sans gaz : énergie minimale pour ne jamais manquer
+function needStorage(Y, p){
+  const n = Y.cons.length, k = p.target / Y.cons_twh, e = Math.sqrt(p.hRT);
+  const net = new Float32Array(n);
+  for(let t=0;t<n;t++) net[t] = Y.nuc[t]/1000*p.nuc + Y.wind[t]/1000*p.wind + Y.solar[t]/1000*p.solar + Y.fixed[t]*0.1 - Y.cons[t]*0.1*k;
+  const ok = C => { let s = C; for(let t=0;t<n;t++){ const x = net[t]; if(x>0) s = Math.min(C, s + x*e); else { const need = -x/e; if(need > s + 1e-9) return false; s -= need; } } return true; };
+  const hi = 300000; if(!ok(hi)) return null;
+  let lo = 0, up = hi; if(ok(0)) return 0;
+  for(let i=0;i<40;i++){ const m = (lo+up)/2; if(ok(m)) up = m; else lo = m; }
+  return up;
+}
+
+function render(){
+  const p = params(), Y = H.years[year], r = sim(Y, p, true), need = needStorage(Y, p);
+  const pct = 100*r.uns/r.dem, avgGW = r.dem/Y.cons.length;
+  const R = (t,v,s) => '<div class="row"><h3>'+t+'</h3><div class="v">'+v+'</div><p>'+s+'</p></div>';
+  $('results').innerHTML =
+    R('Énergie manquante sur l’année', nf(r.uns/1000,2) + ' TWh (' + nf(pct,2) + ' % de la consommation)', 'Après stockage et gaz de secours. Zéro signifie que le parc tient toute l’année ' + year + '.') +
+    R('Heures de déficit', nf(r.hours) + ' h sur ' + nf(Y.cons.length), 'Heures où la demande n’est pas couverte.') +
+    R('Puissance de secours nécessaire à la pointe', nf(r.maxDef,1) + ' GW', 'Ce qu’il faudrait en plus du stockage pour ne jamais manquer. Parc gaz actuel : ' + nf(FC.filieres.gaz.parc_fin_mw[FC.last]/1000,1) + ' GW.') +
+    R('Gaz utilisé / surplus perdu', nf(r.gasE/1000,1) + ' TWh / ' + nf(r.curt/1000,1) + ' TWh', 'Gaz brûlé dans la simulation, et production que rien ne peut absorber.') +
+    R('Stockage long nécessaire pour se passer de gaz', need === null ? 'Impossible' : nf(need/1000,1) + ' TWh', need === null
+      ? 'Même un stockage immense ne suffit pas : la production annuelle est inférieure à la consommation, pertes comprises.'
+      : 'Avec puissance illimitée et ' + nf(p.hRT*100) + ' % de rendement. Soit ' + nf(need/avgGW/24,1) + ' jours de consommation moyenne.');
+  drawWeek(r, Y);
+  drawTable(p);
+}
+
+function drawWeek(r, Y){
+  const a = r.a, n = a.dem.length, W = 168;
+  let best = 0, bs = 0;
+  for(let t=0;t<W;t++) bs += a.res[t];
+  let cur = bs; best = 0; let bestVal = bs;
+  for(let t=W;t<n;t++){ cur += a.res[t] - a.res[t-W]; if(cur > bestVal){ bestVal = cur; best = t-W+1; } }
+  const sl = k => Array.from(a[k].slice(best, best+W));
+  const start = new Date(Date.parse(Y.start) + best*3600e3);
+  const lab = Array.from({length:W}, (_,i) => { const d = new Date(start.getTime()+i*3600e3); return i%24===0 ? d.toLocaleDateString('fr-FR',{day:'numeric',month:'short',timeZone:'UTC'}) : ''; });
+  const st = (label,k,c) => ({label, data:sl(k), backgroundColor:c, borderWidth:0, fill:true, pointRadius:0, stack:'s', order:2});
+  const ds = [st('Nucléaire','nuc','#3a4fb5'), st('Hydraulique et bio','fix','#6aa3d9'), st('Éolien et solaire','vre','#14899a'),
+              st('Stockage','sto','#6b8f4e'), st('Gaz','gas','#8a6d5a'), st('Manque','uns','#b5483a'),
+              {label:'Consommation', data:sl('dem'), borderColor:'#16231f', borderWidth:2.5, pointRadius:0, fill:false, order:1, type:'line'}];
+  if(chart){ chart.data.labels = lab; chart.data.datasets = ds; chart.update(); }
+  else chart = new Chart('week', {type:'line', data:{labels:lab, datasets:ds}, options:{maintainAspectRatio:false, interaction:{mode:'index',intersect:false},
+    scales:{y:{stacked:true, title:{display:true,text:'GW'}}, x:{ticks:{autoSkip:false, maxRotation:0}, grid:{display:false}}},
+    plugins:{legend:{position:'bottom'}, tooltip:{callbacks:{label:c => c.dataset.label + ' : ' + nf(c.parsed.y,1) + ' GW'}}}}});
+  const end = new Date(start.getTime() + W*3600e3 - 1);
+  const f = d => d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',timeZone:'UTC'});
+  $('weektxt').textContent = 'La semaine la plus difficile de ' + year + ' : du ' + f(start) + ' au ' + f(end) + '. C’est celle où la production sans stockage couvre le moins la consommation.';
+}
+
+function drawTable(p){
+  let h = '<tr><th>Année</th><th>Énergie manquante</th><th>Heures de déficit</th><th>Pointe de secours</th><th>Stockage long requis</th></tr>';
+  Object.keys(H.years).forEach(y => {
+    const Y = H.years[y], r = sim(Y, p, false), need = needStorage(Y, p);
+    h += '<tr' + (y===year?' class="sel"':'') + '><td>' + y + '</td><td>' + nf(r.uns/1000,2) + ' TWh</td><td>' + nf(r.hours) + ' h</td><td>' + nf(r.maxDef,1) + ' GW</td><td>' + (need===null?'impossible':nf(need/1000,1)+' TWh') + '</td></tr>';
+  });
+  $('tbl').innerHTML = h;
+}
+
+function setParams(o){ Object.entries(o).forEach(([k,v]) => { $(k).value = v; }); }
+function obsDemand(){ return Math.round(H.years[year].cons_twh); }
+
+function setup(){
+  const ys = Object.keys(H.years); year = ys[ys.length-1];
+  const l = FC.last, g = k => Math.round(FC.filieres[k].parc_fin_mw[l]/100)/10;
+  ys.forEach(y => { const b = document.createElement('button'); b.type='button'; b.textContent=y; b.setAttribute('aria-pressed', y===year);
+    b.onclick = () => { year=y; document.querySelectorAll('#years button').forEach(x=>x.setAttribute('aria-pressed', x===b)); if(!demandEdited) $('demand').value = obsDemand(); render(); };
+    $('years').appendChild(b); });
+  const none = {batP:0,batE:0,hP:0,hE:0};
+  const P = [
+    ['France ' + l, () => ({nuc:g('nucleaire'), wind:g('eolien'), solar:g('solaire'), gas:g('gaz'), demand:obsDemand(), ...none}), false],
+    ['Sans nucléaire, parc ' + l, () => ({nuc:0, wind:g('eolien'), solar:g('solaire'), gas:g('gaz'), demand:obsDemand(), ...none}), false],
+    ['Négawatt 2050', () => ({nuc:0, wind:77, solar:136, gas:23, demand:497, ...none}), true],
+    ['Plan PCF 2023', () => ({nuc:83.3, wind:86, solar:178, gas:0, demand:970, ...none}), true]];
+  P.forEach(([t,f,ed]) => { const b = document.createElement('button'); b.type='button'; b.textContent=t;
+    b.onclick = () => { demandEdited = ed; setParams(f()); render(); }; $('presets').appendChild(b); });
+  IDS.forEach(id => $(id).addEventListener('input', () => { if(id==='demand') demandEdited = true; render(); }));
+  setParams(P[0][1]()); render();
+}
+
+(async function(){
+  try{
+    const [a,b] = await Promise.all([fetch('data/processed/hourly.json'), fetch('data/processed/facteurs_de_charge.json')]);
+    if(!a.ok) throw new Error('hourly.json : HTTP ' + a.status + ' (lancez scripts/build_hourly.py)');
+    if(!b.ok) throw new Error('facteurs_de_charge.json : HTTP ' + b.status);
+    H = await a.json(); FC = await b.json(); FC.last = String(Math.max(...FC.annees));
+    setup();
+  }catch(e){ $('error').innerHTML = '<p class="err"><strong>Impossible de charger les données.</strong> ' + e.message + '<br>En local, ouvrez la page via un serveur (<code>python -m http.server 8000</code>).</p>'; }
+})();
+</script>
+</body>
+</html>
