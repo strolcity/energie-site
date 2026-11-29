@@ -93,7 +93,7 @@ footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line);color:v
   <div class="panel scroll"><table id="tbl"></table></div>
 
   <div class="warn">
-    <p><strong>Ce que suppose ce simulateur.</strong> La France est isolée : aucun import ni export. La consommation est le profil réel mis à l’échelle, alors que le chauffage électrique ou les voitures électriques changeraient sa forme. L’hydraulique et les bioénergies gardent leur profil réel. L’éolien, le solaire et le nucléaire reprennent la production réelle rapportée à la puissance installée de l’année (déjà nette d’écrêtement et de modulation). Le nucléaire rejoue la disponibilité réelle de l’année choisie, arrêts de 2022 compris ; le champ « facteur de charge nucléaire » la remplace tout en gardant la forme saisonnière. Le gaz affiché est un plancher : celui qui comble un manque, pas la production réelle des centrales (cogénération, marché, exports). Le stockage démarre à moitié plein. Les rendements sont des ordres de grandeur à sourcer. Les flexibilités propres à un scénario (effacement, pilotage de la recharge, imports) ne sont pas reprises : à vous de les ajouter avec les curseurs.</p>
+    <p><strong>Ce que suppose ce simulateur.</strong> La France est isolée : aucun import ni export. La consommation est le profil réel mis à l’échelle, alors que le chauffage électrique ou les voitures électriques changeraient sa forme. L’hydraulique et les bioénergies gardent leur profil réel. L’éolien, le solaire et le nucléaire reprennent la production réelle rapportée à la puissance installée de l’année (déjà nette d’écrêtement et de modulation). Le nucléaire rejoue la disponibilité réelle de l’année choisie, arrêts de 2022 compris ; le champ « facteur de charge nucléaire » la remplace tout en gardant la forme saisonnière. Le gaz affiché est un plancher : celui qui comble un manque, pas la production réelle des centrales (cogénération, marché, exports). Le stockage démarre à moitié plein. Les rendements sont des ordres de grandeur à sourcer. Pour le plan PCF, on compte 927 TWh (besoins du pays) et non 970 : les 43 TWh d’hydrogène exporté sont pilotables. Les flexibilités propres à un scénario (effacement, pilotage de la recharge, imports) ne sont pas reprises : à vous de les ajouter avec les curseurs.</p>
   </div>
 
   <div id="error"></div>
@@ -185,13 +185,13 @@ function drawWeek(r, Y){
   const sl = k => Array.from(a[k].slice(best, best+W));
   const start = new Date(Date.parse(Y.start) + best*3600e3);
   const lab = Array.from({length:W}, (_,i) => { const d = new Date(start.getTime()+i*3600e3); return i%24===0 ? d.toLocaleDateString('fr-FR',{day:'numeric',month:'short',timeZone:'UTC'}) : ''; });
-  const st = (label,k,c) => ({label, data:sl(k), backgroundColor:c, borderWidth:0, fill:true, pointRadius:0, stack:'s', order:2});
+  const st = (label,k,c) => ({label, data:sl(k), backgroundColor:c, borderWidth:0, stack:'s', order:2, barPercentage:1, categoryPercentage:1});
   const ds = [st('Nucléaire','nuc','#3a4fb5'), st('Hydraulique et bio','fix','#6aa3d9'), st('Éolien et solaire','vre','#14899a'),
               st('Stockage','sto','#6b8f4e'), st('Gaz','gas','#8a6d5a'), st('Manque','uns','#b5483a'),
-              {label:'Consommation', data:sl('dem'), borderColor:'#16231f', borderWidth:2.5, pointRadius:0, fill:false, order:1, type:'line'}];
+              {label:'Consommation', data:sl('dem'), borderColor:'#16231f', backgroundColor:'#16231f', borderWidth:2.5, pointRadius:0, tension:.2, fill:false, order:1, type:'line'}];
   if(chart){ chart.data.labels = lab; chart.data.datasets = ds; chart.update(); }
-  else chart = new Chart('week', {type:'line', data:{labels:lab, datasets:ds}, options:{maintainAspectRatio:false, interaction:{mode:'index',intersect:false},
-    scales:{y:{stacked:true, title:{display:true,text:'GW'}}, x:{ticks:{autoSkip:false, maxRotation:0}, grid:{display:false}}},
+  else chart = new Chart('week', {type:'bar', data:{labels:lab, datasets:ds}, options:{maintainAspectRatio:false, interaction:{mode:'index',intersect:false},
+    scales:{y:{stacked:true, title:{display:true,text:'GW'}}, x:{stacked:true, ticks:{autoSkip:false, maxRotation:0}, grid:{display:false}}},
     plugins:{legend:{position:'bottom'}, tooltip:{callbacks:{label:c => c.dataset.label + ' : ' + nf(c.parsed.y,1) + ' GW'}}}}});
   const end = new Date(start.getTime() + W*3600e3 - 1);
   const f = d => d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',timeZone:'UTC'});
@@ -222,7 +222,7 @@ function setup(){
     ['Parc réel de l’année', () => ({nuc:yp('nuc'), wind:yp('wind'), solar:yp('solar'), gas:g('gaz'), demand:obsDemand(), ...none}), false],
     ['Même parc sans nucléaire', () => ({nuc:0, wind:yp('wind'), solar:yp('solar'), gas:g('gaz'), demand:obsDemand(), ...none}), false],
     ['Négawatt 2050', () => ({nuc:0, wind:77, solar:136, gas:23, demand:497, ...none}), true],
-    ['Plan PCF 2023', () => ({nuc:83.3, wind:86, solar:178, gas:0, demand:970, ...none}), true]];
+    ['Plan PCF 2023', () => ({nuc:83.3, wind:86, solar:178, gas:0, demand:927, ...none}), true]];
   P.forEach(([t,f,ed], i) => { const b = document.createElement('button'); b.type='button'; b.textContent=t;
     b.onclick = () => { activePreset = i; demandEdited = ed; setParams(f()); render(); }; $('presets').appendChild(b); });
   IDS.forEach(id => $(id).addEventListener('input', () => { activePreset = null; if(id==='demand') demandEdited = true; render(); }));

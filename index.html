@@ -106,7 +106,7 @@ function drawAnnual(annual){
   const labels = years.map(y => annual[y].partial ? y + ' (partiel)' : y);
   const series = [['Nucléaire','nuc_twh',COL.nuc],['Hydraulique','hydro_twh',COL.hydro],['Éolien','wind_twh',COL.wind],
                   ['Solaire','solar_twh',COL.solar],['Bioénergies','bio_twh',COL.bio],['Gaz','gas_twh',COL.gas]];
-  new Chart('annual', {type:'bar', data:{labels, datasets:series.map(([l,k,c]) => ({label:l, data:years.map(y => annual[y][k]), backgroundColor:c}))},
+  new Chart('annual', {type:'bar', data:{labels, datasets:series.map(([l,k,c]) => ({label:l, data:years.map(y => annual[y][k]), backgroundColor:c})).concat([{type:'line', label:'Consommation', data:years.map(y => annual[y].cons_twh), borderColor:COL.cons, backgroundColor:COL.cons, borderWidth:3, pointRadius:4, order:0}])},
     options:{maintainAspectRatio:false, scales:{x:{stacked:true}, y:{stacked:true, title:{display:true,text:'TWh'}}},
       plugins:{legend:{position:'bottom'}, tooltip:{callbacks:{label:c => c.dataset.label + ' : ' + nf(c.parsed.y,1) + ' TWh'}}}}});
   const full = years.filter(y => !annual[y].partial).pop();
