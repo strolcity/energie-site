@@ -1,0 +1,47 @@
+{
+  "negawatt": {
+    "label": "Négawatt 2050",
+    "titre": "Scénario négaWatt 2017-2050",
+    "source": "Association négaWatt, Scénario négaWatt 2017-2050, Hypothèses et résultats (juin 2018), tableaux 77 (production), 79 (vecteurs) et 81 (énergie finale)",
+    "url": "https://negawatt.org/IMG/pdf/scenario-negawatt_2017-2050_hypotheses-et-resultats.pdf",
+    "annees": [2010, 2020, 2030, 2040, 2050],
+    "production_twh": {
+      "nuc":   [405, 330, 75, 0, 0],
+      "coal":  [18, 0, 0, 0, 0],
+      "oil":   [5, 1, 1, 1, 0],
+      "gas":   [34, 21, 53, 20, 16],
+      "bio":   [2, 4, 7, 4, 4],
+      "hydro": [67, 63, 65, 66, 68],
+      "wind":  [10, 34, 123, 219, 247],
+      "solar": [1, 16, 59, 108, 147],
+      "marine":[1, 1, 13, 13, 14],
+      "geo":   [0, 0, 0, 1, 1]
+    },
+    "production_totale_twh": [542, 470, 396, 432, 497],
+    "puissance_2050_mw": {"nuc": 0, "oil": 5200, "gas": 23072, "bio": 2381, "hydro": 30140, "wind": 77272, "solar": 135680, "marine": 3430, "geo": 135},
+    "consommation_electricite_twh": [533, 459, 374, 404, 463],
+    "energie_finale_totale_twh": [1863, 1666, 1303, 1023, 870],
+    "gaz_renouvelable": true,
+    "notes": [
+      "Gaz réseau : le tableau 77 précise qu'il s'agit de la part de gaz renouvelable du réseau.",
+      "Le « vecteur électricité » du tableau 79 n'a pas exactement la définition de la consommation mesurée par RTE.",
+      "Lecture automatique du PDF : chiffres à relire sur le tableau original avant publication."
+    ]
+  },
+  "pcf": {
+    "label": "Plan PCF 2050",
+    "titre": "Plan climat du PCF, Empreinte 2050 (version préliminaire du 6 novembre 2023)",
+    "source": "PCF, Empreinte 2050 - Plan climat pour la France, version préliminaire pour concertation, 6 novembre 2023, parties A.3 et C.1 ; PCF, point de vue sur la PPE 3 (janvier 2025) pour 695 TWh en 2035 et 970 TWh en 2050",
+    "url": "https://assets.nationbuilder.com/pcf/pages/17965/attachments/original/1701250106/plan_climat_empreinte_2050_WEB_%281%29.pdf?1701250106",
+    "consommation_twh": [{"annee": 2021, "twh": 468}, {"annee": 2022, "twh": 459}, {"annee": 2035, "twh": 695}, {"annee": 2050, "twh": 970}],
+    "dont_export_hydrogene_2050_twh": 43,
+    "puissance_2050_gw": {"nuc": 83.3, "wind_terrestre": 53, "wind_mer": 33, "solar": 178, "hydro_en_plus": 2},
+    "production_solaire_2050_twh": 218,
+    "reacteurs": "20 EPR2 et 12 SMR mis en service d'ici 2050, prolongation de la majorité du parc existant au-delà de 60 ans",
+    "gaz_renouvelable": true,
+    "notes": [
+      "Le plan ne publie pas (dans les pages lues) la production par filière en 2050 : elle est estimée ici à partir des puissances et de facteurs de charge réglables.",
+      "Le plan annonce que l'équilibrage horaire et les flexibilités seront simulés dans la version suivante ; une version enrichie est annoncée pour le 14 décembre 2026."
+    ]
+  }
+}

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trois façons d’alimenter la France</title>
+<meta name="description" content="Le parc de 2025 mesuré par RTE, le scénario négaWatt et le plan climat du PCF côte à côte : consommation, production, émissions, terrain.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Literata:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--paper:#f5f7f6;--ink:#16231f;--muted:#56655f;--line:#d5ddd9;--panel:#fff;--nuc:#3a4fb5;--wind:#14899a;--warn:#b5483a;--solar:#d98e04;
+--sans:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;--serif:"Literata",Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1.05rem/1.65 var(--serif)}
+main{max-width:68rem;margin:0 auto;padding:2rem 1.25rem 4rem}
+a{color:var(--nuc)}
+h1,h2,th,button,label{font-family:var(--sans)}
+h1{font-size:clamp(2rem,5.5vw,3.2rem);line-height:1.12;margin:.6rem 0;max-width:22ch}
+h2{font-size:1.4rem;margin:3rem 0 .5rem}
+p{max-width:64ch;margin:.8rem 0}
+.lead{color:var(--muted);font-size:1.1rem}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:.5rem;padding:1rem}
+.chart{height:22rem}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:.55rem .5rem;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{font-variant-numeric:tabular-nums}
+.tg{display:block;font:500 .72rem var(--sans);color:var(--muted)}
+.est{color:var(--warn)}
+tr.sub td:first-child{padding-left:1.4rem;color:var(--muted)}
+.btns{display:flex;gap:.4rem;margin:.6rem 0}
+.btns button{font:500 .88rem var(--sans);padding:.4rem .7rem;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:.35rem;cursor:pointer}
+.btns button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+input[type=number]{font:1rem var(--sans);padding:.3rem .45rem;border:1px solid var(--line);border-radius:.3rem;width:6.5rem;background:#fff;color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--wind);outline-offset:2px}
+.note{color:var(--muted);font-size:.92rem}
+.warn{border-left:4px solid var(--solar);padding:.2rem 0 .2rem 1rem;margin:1.5rem 0}
+.err{background:#fbeceb;border:1px solid var(--warn);padding:1rem;border-radius:.4rem}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line);color:var(--muted);font-size:.92rem}
+</style>
+</head>
+<body>
+<main>
+  <a href="index.html">← Retour à l’accueil</a>
+  <h1>Trois façons d’alimenter la France</h1>
+  <p class="lead">Le parc de 2025 mesuré par RTE, le scénario négaWatt (2017) et le plan climat du PCF (version préliminaire de 2023), côte à côte. Ce qui est publié est distingué de ce qu’il a fallu estimer.</p>
+
+  <h2>La consommation d’électricité au fil des années</h2>
+  <div class="panel chart"><canvas id="c1" role="img" aria-label="Consommation d’électricité : mesures RTE, négaWatt et plan PCF"></canvas></div>
+  <p class="note">Les définitions diffèrent : « consommation totale » chez RTE, « vecteur électricité » chez négaWatt, « consommation d’électricité » dans le plan PCF (dont 43 TWh d’hydrogène exporté en 2050). À comparer avec prudence.</p>
+
+  <h2>Ce que chaque scénario produit</h2>
+  <div class="panel chart"><canvas id="c2" role="img" aria-label="Production par filière et consommation, par scénario"></canvas></div>
+  <p class="note">Barres : production par filière. Trait noir : consommation.</p>
+
+  <h2>Le tableau</h2>
+  <div class="panel scroll"><table id="tbl"></table></div>
+  <div class="btns" id="windmode" role="group" aria-label="Surface de l’éolien">
+    <button type="button" data-m="fp" aria-pressed="true">Éolien : surface réellement occupée</button>
+    <button type="button" data-m="sp" aria-pressed="false">Éolien : tout le périmètre des parcs</button>
+  </div>
+  <div class="warn"><p><strong>Comment lire les émissions et les surfaces.</strong> Émissions en cycle de vie (fabrication comprise), donc pas comparables aux 19,6 g/kWh d’éCO2mix qui ne comptent que les émissions directes. Pour le gaz, le gaz « renouvelable » des scénarios est compté une fois à zéro (borne basse) et une fois comme du gaz fossile (borne haute). Les surfaces ne concernent que la production d’électricité : ni réseau, ni installations en mer, ni biomasse cultivée, et l’hydraulique existant n’est pas compté par défaut.</p></div>
+
+  <h2>Les hypothèses (modifiables)</h2>
+  <p>Les facteurs de charge sont mesurés par RTE (moyenne 2012-2025), sauf l’éolien en mer, qui n’est pas isolé dans nos données. Les émissions et les surfaces viennent de publications ; les valeurs marquées « à vérifier » sont à contrôler avant de les citer.</p>
+  <div class="panel scroll"><table id="hyp"></table></div>
+  <label style="display:block;margin-top:.8rem"><input type="checkbox" id="hydroOn"> Compter aussi l’hydraulique dans les surfaces</label>
+
+  <div id="error"></div>
+  <footer id="foot"></footer>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const nf = (n,d=0) => Number(n).toLocaleString('fr-FR',{maximumFractionDigits:d});
+Chart.defaults.font.family = '"Archivo",system-ui,sans-serif';
+Chart.defaults.animation = matchMedia('(prefers-reduced-motion: reduce)').matches ? false : {duration:200};
+const H = 8.76;
+const FINE = ['nuc','hydro','wind','solar','bio','gas','coal','oil','marine','geo'];
+const ORDER = [['nuc','Nucléaire','#3a4fb5',['nuc']],['hydro','Hydraulique','#6aa3d9',['hydro']],['wind','Éolien','#14899a',['wind']],
+  ['solar','Solaire','#d98e04',['solar']],['bio','Bioénergies','#6b8f4e',['bio']],['gas','Gaz','#8a6d5a',['gas']],['other','Autres','#9aa5a0',['coal','oil','marine','geo']]];
+// [id, libellé, valeur, unité, statut]
+const PCF_CF = [['cf_nuc','Facteur de charge du nucléaire (plan PCF)',null,'%','mesuré RTE'],['cf_won','Facteur de charge de l’éolien terrestre',null,'%','mesuré RTE'],
+  ['cf_woff','Facteur de charge de l’éolien en mer',40,'%','hypothèse, à sourcer'],['cf_hyd','Facteur de charge de l’hydraulique',null,'%','mesuré RTE']];
+const GCO2 = [['g_nuc','Nucléaire',12,'g/kWh','GIEC AR5, médiane, à vérifier'],['g_hydro','Hydraulique',24,'g/kWh','GIEC AR5, médiane, à vérifier'],
+  ['g_wind','Éolien',11,'g/kWh','GIEC AR5 (terrestre 11, mer 12), à vérifier'],['g_solar','Solaire',48,'g/kWh','GIEC AR5 (grandes centrales), à vérifier'],
+  ['g_bio','Bioénergies',230,'g/kWh','GIEC AR5 (biomasse dédiée), à vérifier'],['g_gas','Gaz fossile',490,'g/kWh','GIEC AR5 (cycle combiné), à vérifier'],
+  ['g_coal','Charbon',820,'g/kWh','GIEC AR5, à vérifier'],['g_oil','Fioul',650,'g/kWh','estimation, à sourcer'],
+  ['g_marine','Énergies marines',17,'g/kWh','GIEC AR5, à vérifier'],['g_geo','Géothermie',38,'g/kWh','GIEC AR5, à vérifier']];
+const LAND = [['l_nuc','Nucléaire',7.1,'ha/TWh','Lovering et al. 2022, médiane'],['l_solar','Solaire au sol',2000,'ha/TWh','Lovering et al. 2022, médiane'],
+  ['l_wfp','Éolien, surface occupée',130,'ha/TWh','Lovering et al. 2022, médiane'],['l_wsp','Éolien, périmètre des parcs',12000,'ha/TWh','Lovering et al. 2022, médiane'],
+  ['l_hydro','Hydraulique (barrages)',650,'ha/TWh','Lovering et al. 2022, médiane (moyenne : 15 000)'],['l_bio','Bioénergies (résidus)',130,'ha/TWh','Lovering et al. 2022, biomasse de résidus'],
+  ['l_gas','Gaz',410,'ha/TWh','Lovering et al. 2022, emprise'],['l_coal','Charbon',1000,'ha/TWh','Lovering et al. 2022, médiane'],
+  ['l_oil','Fioul',410,'ha/TWh','comme le gaz (choix des auteurs)'],['l_marine','Énergies marines',0,'ha/TWh','non documenté'],['l_geo','Géothermie',45,'ha/TWh','Lovering et al. 2022, médiane']];
+let D, F, P, S, windMode = 'fp', c1, c2;
+const inp = id => parseFloat($(id).value) || 0;
+
+function buildScenarios(){
+  const last = String(Math.max(...F.annees)), g = k => F.filieres[k];
+  const val = (k,y) => (g(k).production_twh[y] ?? 0);
+  const real = {id:'real', label:'France ' + last + ' (mesuré)', gasRenew:false,
+    conso:{v:P.find(r => r.annee == last).consommation_totale, t:'mesuré'},
+    prod:{nuc:val('nucleaire',last), hydro:val('hydraulique',last), wind:val('eolien',last), solar:val('solaire',last), bio:val('bioenergies',last),
+          gas:val('gaz',last), coal:val('charbon',last), oil:val('fioul',last), marine:0, geo:0},
+    cap:{nuc:g('nucleaire').parc_fin_mw[last]/1000, hydro:g('hydraulique').parc_fin_mw[last]/1000, wind:g('eolien').parc_fin_mw[last]/1000, solar:g('solaire').parc_fin_mw[last]/1000},
+    tags:{all:'mesuré'}};
+  const N = D.negawatt, i = N.annees.length - 1, p = k => N.production_twh[k][i];
+  const neg = {id:'neg', label:N.label, gasRenew:true, conso:{v:N.consommation_electricite_twh[i], t:'publié'},
+    prod:Object.fromEntries(FINE.map(k => [k, p(k)])),
+    cap:{nuc:0, hydro:N.puissance_2050_mw.hydro/1000, wind:N.puissance_2050_mw.wind/1000, solar:N.puissance_2050_mw.solar/1000}, tags:{all:'publié'}};
+  const C = D.pcf, cg = C.puissance_2050_gw, hydCap = g('hydraulique').parc_fin_mw[last]/1000 + cg.hydro_en_plus;
+  const pcf = {id:'pcf', label:C.label + ' (estimé)', gasRenew:true, conso:{v:C.consommation_twh.at(-1).twh, t:'publié'},
+    prod:{nuc:cg.nuc*H*inp('cf_nuc')/100, hydro:hydCap*H*inp('cf_hyd')/100, wind:(cg.wind_terrestre*inp('cf_won') + cg.wind_mer*inp('cf_woff'))*H/100,
+          solar:C.production_solaire_2050_twh, bio:val('bioenergies',last), gas:0, coal:0, oil:0, marine:0, geo:0},
+    cap:{nuc:cg.nuc, hydro:hydCap, wind:cg.wind_terrestre + cg.wind_mer, solar:cg.solar},
+    tags:{nuc:'estimé', hydro:'estimé', wind:'estimé', solar:'publié', bio:'supposé inchangé', gas:'non précisé', other:'non précisé', cap:'publié'}};
+  return [real, neg, pcf];
+}
+const tagOf = (s,k) => (s.tags[k] || s.tags.all || '');
+
+function emis(s, lower){
+  let kt = 0;
+  for(const k of FINE){ let gf = inp('g_' + k); if(k==='gas' && lower && s.gasRenew) gf = 0; kt += (s.prod[k]||0) * gf; }
+  return kt/1000;
+}
+function land(s){
+  let ha = 0;
+  for(const k of FINE){
+    if(k==='hydro' && !$('hydroOn').checked) continue;
+    const per = k==='wind' ? inp(windMode==='sp' ? 'l_wsp' : 'l_wfp') : inp('l_' + k);
+    ha += (s.prod[k]||0) * per;
+  }
+  return ha/100;
+}
+const total = s => FINE.reduce((a,k) => a + (s.prod[k]||0), 0);
+
+function render(){
+  S = buildScenarios();
+  const cell = (v, tag, d=0) => '<td class="n' + (/estim|suppos|hypoth/.test(tag) ? ' est' : '') + '">' + v + (tag ? '<span class="tg">' + tag + '</span>' : '') + '</td>';
+  const row = (t, fn, cls='') => '<tr class="' + cls + '"><td>' + t + '</td>' + S.map(fn).join('') + '</tr>';
+  let h = '<tr><th></th>' + S.map(s => '<th>' + s.label + '</th>').join('') + '</tr>';
+  h += row('Consommation d’électricité', s => cell(nf(s.conso.v) + ' TWh', s.conso.t));
+  h += row('Production totale', s => cell(nf(total(s)) + ' TWh', s.id==='pcf' ? 'estimé' : (s.id==='neg' ? 'publié : ' + nf(D.negawatt.production_totale_twh.at(-1)) : 'mesuré')));
+  ORDER.forEach(([id,l,c,ks]) => {
+    h += row(l, s => { const v = ks.reduce((a,k) => a + (s.prod[k]||0), 0); const t = s.id==='pcf' ? tagOf(s,id) : tagOf(s,id); return cell(nf(v) + ' TWh', v===0 && s.id==='pcf' ? 'non précisé' : t); }, 'sub');
+  });
+  h += row('Part du nucléaire', s => cell(nf(100*(s.prod.nuc||0)/total(s)) + ' %', ''));
+  h += row('Part éolien + solaire', s => cell(nf(100*((s.prod.wind||0)+(s.prod.solar||0))/total(s)) + ' %', ''));
+  h += row('Puissance nucléaire', s => cell(nf(s.cap.nuc,1) + ' GW', s.id==='real' ? 'mesuré' : 'publié'));
+  h += row('Puissance éolien + solaire', s => cell(nf(s.cap.wind + s.cap.solar,1) + ' GW', s.id==='real' ? 'mesuré' : 'publié'));
+  h += row('Émissions (cycle de vie)', s => { const lo = emis(s,true), hi = emis(s,false), t = total(s);
+    const txt = Math.abs(hi-lo) < 0.05 ? nf(hi,1) + ' Mt CO₂eq' : nf(lo,1) + ' à ' + nf(hi,1) + ' Mt CO₂eq';
+    return cell(txt, nf(1000*lo/t) + (Math.abs(hi-lo)<0.05 ? '' : ' à ' + nf(1000*hi/t)) + ' g/kWh' + (s.id==='pcf' ? ', production estimée' : '')); });
+  h += row('Terrain (production d’électricité)', s => cell(nf(land(s)) + ' km²', s.id==='pcf' ? 'production estimée' : ''));
+  $('tbl').innerHTML = h;
+  drawCharts();
+}
+
+function drawCharts(){
+  const labels = S.map(s => s.label);
+  const ds = ORDER.map(([id,l,c,ks]) => ({label:l, backgroundColor:c, stack:'p', order:2, data:S.map(s => Math.round(ks.reduce((a,k) => a + (s.prod[k]||0), 0)*10)/10)}));
+  ds.push({type:'line', label:'Consommation', data:S.map(s => s.conso.v), showLine:false, pointStyle:'line', pointRadius:26, pointHoverRadius:26, borderWidth:4, borderColor:'#16231f', backgroundColor:'#16231f', order:1});
+  const opt2 = {maintainAspectRatio:false, scales:{x:{stacked:true}, y:{stacked:true, title:{display:true,text:'TWh'}}},
+    plugins:{legend:{position:'bottom'}, tooltip:{callbacks:{label:c => c.dataset.label + ' : ' + nf(c.parsed.y) + ' TWh'}}}};
+  if(c2){ c2.data.labels = labels; c2.data.datasets = ds; c2.update(); } else c2 = new Chart('c2', {type:'bar', data:{labels, datasets:ds}, options:opt2});
+}
+
+function drawTrajectories(){
+  const N = D.negawatt, C = D.pcf;
+  const real = P.slice().sort((a,b) => a.annee-b.annee).map(r => ({x:r.annee, y:Math.round(r.consommation_totale)}));
+  const mk = (label,color,data,dash) => ({label, data, borderColor:color, backgroundColor:color, borderWidth:3, pointRadius:4, tension:.15, borderDash:dash||[]});
+  c1 = new Chart('c1', {type:'line', data:{datasets:[
+    mk('Mesuré (RTE)','#16231f',real),
+    mk('négaWatt 2017','#14899a',N.annees.map((a,i) => ({x:a, y:N.consommation_electricite_twh[i]})),[6,4]),
+    mk('Plan PCF 2023','#b5483a',C.consommation_twh.map(r => ({x:r.annee, y:r.twh})),[6,4])]},
+    options:{maintainAspectRatio:false, interaction:{mode:'nearest', intersect:false}, scales:{x:{type:'linear', min:2010, max:2050, ticks:{callback:v => String(v), stepSize:5}}, y:{title:{display:true,text:'TWh'}, min:0}},
+      plugins:{legend:{position:'bottom'}, tooltip:{callbacks:{label:c => c.dataset.label + ' ' + c.parsed.x + ' : ' + nf(c.parsed.y) + ' TWh'}}}}});
+}
+
+function setupParams(){
+  const sc = F.synthese;
+  const defs = {cf_nuc:sc.nucleaire.fc_moyen*100, cf_won:sc.eolien.fc_moyen*100, cf_hyd:sc.hydraulique.fc_moyen*100};
+  const grp = (title, arr) => '<tr><th colspan="3">' + title + '</th></tr>' + arr.map(([id,l,v,u,st]) =>
+    '<tr><td><label for="' + id + '">' + l + '</label></td><td><input id="' + id + '" type="number" step="any" min="0" value="' + Math.round((v ?? defs[id])*10)/10 + '"> ' + u +
+    '</td><td class="tg" style="display:table-cell;' + (/vérifier|sourcer|documenté/.test(st) ? 'color:var(--warn)' : '') + '">' + st + '</td></tr>').join('');
+  $('hyp').innerHTML = grp('Facteurs de charge, pour estimer la production du plan PCF', PCF_CF) + grp('Émissions en cycle de vie', GCO2) + grp('Surface occupée', LAND);
+  document.querySelectorAll('#hyp input,#hydroOn').forEach(e => e.addEventListener('input', render));
+  $('hydroOn').addEventListener('change', render);
+  $('windmode').querySelectorAll('button').forEach(b => b.onclick = () => { windMode = b.dataset.m; $('windmode').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); });
+}
+
+(async function(){
+  try{
+    const urls = ['data/scenarios.json','data/processed/facteurs_de_charge.json','data/processed/prod-national-annuel-filiere.json'];
+    const rs = await Promise.all(urls.map(u => fetch(u)));
+    rs.forEach((r,i) => { if(!r.ok) throw new Error(urls[i] + ' : HTTP ' + r.status); });
+    [D,F,P] = await Promise.all(rs.map(r => r.json()));
+    setupParams(); drawTrajectories(); render();
+    $('foot').innerHTML = '<p><strong>Sources.</strong> RTE, production annuelle et parc installé, via ODRÉ (Licence Ouverte 2.0). ' + D.negawatt.source + '. ' + D.pcf.source + '. Surfaces : Lovering et al., PLOS ONE 17(7), 2022. Émissions : GIEC, 5ᵉ rapport (valeurs à vérifier).</p><p>Réacteurs du plan PCF : ' + D.pcf.reacteurs + '.</p>';
+  }catch(e){
+    $('error').innerHTML = '<p class="err"><strong>Impossible de charger les données.</strong> ' + e.message + '<br>En local, ouvrez la page via un serveur (<code>python -m http.server 8000</code>).</p>';
+  }
+})();
+</script>
+</body>
+</html>
