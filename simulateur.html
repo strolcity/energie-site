@@ -65,6 +65,7 @@ footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line);color:v
         <div class="f"><label for="wind">Éolien</label><input id="wind" type="number" min="0" step="0.1"></div>
         <div class="f"><label for="solar">Solaire</label><input id="solar" type="number" min="0" step="0.1"></div>
         <div class="f"><label for="gas">Gaz de secours</label><input id="gas" type="number" min="0" step="0.1"></div>
+        <div class="f"><label for="nucCF">Facteur de charge nucléaire (%)</label><input id="nucCF" type="number" min="10" max="100" step="1" placeholder="réel de l’année"></div>
       </div>
       <div class="sep">Stockage court (batteries)</div>
       <div class="two">
@@ -92,7 +93,7 @@ footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line);color:v
   <div class="panel scroll"><table id="tbl"></table></div>
 
   <div class="warn">
-    <p><strong>Ce que suppose ce simulateur.</strong> La France est isolée : aucun import ni export. La consommation est le profil réel mis à l’échelle, alors que le chauffage électrique ou les voitures électriques changeraient sa forme. L’hydraulique et les bioénergies gardent leur profil réel. L’éolien, le solaire et le nucléaire reprennent la production réelle rapportée à la puissance installée de l’année (déjà nette d’écrêtement et de modulation). Le stockage démarre à moitié plein. Les rendements sont des ordres de grandeur à sourcer. Les flexibilités propres à un scénario (effacement, pilotage de la recharge, imports) ne sont pas reprises : à vous de les ajouter avec les curseurs.</p>
+    <p><strong>Ce que suppose ce simulateur.</strong> La France est isolée : aucun import ni export. La consommation est le profil réel mis à l’échelle, alors que le chauffage électrique ou les voitures électriques changeraient sa forme. L’hydraulique et les bioénergies gardent leur profil réel. L’éolien, le solaire et le nucléaire reprennent la production réelle rapportée à la puissance installée de l’année (déjà nette d’écrêtement et de modulation). Le nucléaire rejoue la disponibilité réelle de l’année choisie, arrêts de 2022 compris ; le champ « facteur de charge nucléaire » la remplace tout en gardant la forme saisonnière. Le gaz affiché est un plancher : celui qui comble un manque, pas la production réelle des centrales (cogénération, marché, exports). Le stockage démarre à moitié plein. Les rendements sont des ordres de grandeur à sourcer. Les flexibilités propres à un scénario (effacement, pilotage de la recharge, imports) ne sont pas reprises : à vous de les ajouter avec les curseurs.</p>
   </div>
 
   <div id="error"></div>
@@ -104,26 +105,32 @@ const $ = id => document.getElementById(id);
 const nf = (n,d=0) => Number(n).toLocaleString('fr-FR',{maximumFractionDigits:d});
 Chart.defaults.font.family = '"Archivo",system-ui,sans-serif';
 Chart.defaults.animation = matchMedia('(prefers-reduced-motion: reduce)').matches ? false : {duration:200};
-const IDS = ['demand','nuc','wind','solar','gas','batP','batE','batRT','hP','hE','hRT'];
-let H, FC, year, chart, demandEdited = false;
+const IDS = ['demand','nuc','wind','solar','gas','nucCF','batP','batE','batRT','hP','hE','hRT'];
+let H, FC, year, chart, demandEdited = false, P, activePreset = null;
 
 function params(){
   const g = id => parseFloat($(id).value) || 0;
-  return {target:g('demand'), nuc:g('nuc'), wind:g('wind'), solar:g('solar'), gas:g('gas'),
+  return {target:g('demand'), nuc:g('nuc'), wind:g('wind'), solar:g('solar'), gas:g('gas'), nucCF:g('nucCF')/100,
     batP:g('batP'), batE:g('batE'), batRT:Math.min(1,g('batRT')/100) || 0.01,
     hP:g('hP'), hE:g('hE')*1000, hRT:Math.min(1,g('hRT')/100) || 0.01};
 }
 
+function nucScale(Y, p){
+  if(!(p.nucCF > 0)) return 1;
+  if(Y._obs === undefined){ let s = 0; for(let t=0;t<Y.nuc.length;t++) s += Y.nuc[t]; Y._obs = s/Y.nuc.length/1000; }
+  return Y._obs > 0 ? p.nucCF / Y._obs : 1;
+}
+
 function sim(Y, p, keep){
   const n = Y.cons.length, k = p.target / Y.cons_twh;
-  const ec = Math.sqrt(p.batRT), hc = Math.sqrt(p.hRT);
+  const ec = Math.sqrt(p.batRT), hc = Math.sqrt(p.hRT), ns = nucScale(Y, p);
   let sB = p.batE*0.5, sH = p.hE*0.5;
-  const r = {uns:0, gasE:0, curt:0, hours:0, maxDef:0, dem:0};
+  const r = {uns:0, gasE:0, curt:0, hours:0, maxDef:0, dem:0, prod:0};
   if(keep){ r.a = {dem:new Float32Array(n), nuc:new Float32Array(n), vre:new Float32Array(n), fix:new Float32Array(n), sto:new Float32Array(n), gas:new Float32Array(n), uns:new Float32Array(n), res:new Float32Array(n)}; }
   for(let t=0;t<n;t++){
-    const dem = Y.cons[t]*0.1*k, nuc = Y.nuc[t]/1000*p.nuc, vre = Y.wind[t]/1000*p.wind + Y.solar[t]/1000*p.solar, fix = Y.fixed[t]*0.1;
+    const dem = Y.cons[t]*0.1*k, nuc = Math.min(1, Y.nuc[t]/1000*ns)*p.nuc, vre = Y.wind[t]/1000*p.wind + Y.solar[t]/1000*p.solar, fix = Y.fixed[t]*0.1;
     let net = nuc+vre+fix-dem, sto = 0, g = 0, u = 0;
-    r.dem += dem;
+    r.dem += dem; r.prod += nuc+vre+fix;
     if(net > 0){
       let c = Math.min(net, p.batP, (p.batE-sB)/ec); if(c>0){sB += c*ec; net -= c;}
       c = Math.min(net, p.hP, (p.hE-sH)/hc); if(c>0){sH += c*hc; net -= c;}
@@ -142,9 +149,9 @@ function sim(Y, p, keep){
 
 // Stockage long seul, puissance illimitée, sans gaz : énergie minimale pour ne jamais manquer
 function needStorage(Y, p){
-  const n = Y.cons.length, k = p.target / Y.cons_twh, e = Math.sqrt(p.hRT);
+  const n = Y.cons.length, k = p.target / Y.cons_twh, e = Math.sqrt(p.hRT), ns = nucScale(Y, p);
   const net = new Float32Array(n);
-  for(let t=0;t<n;t++) net[t] = Y.nuc[t]/1000*p.nuc + Y.wind[t]/1000*p.wind + Y.solar[t]/1000*p.solar + Y.fixed[t]*0.1 - Y.cons[t]*0.1*k;
+  for(let t=0;t<n;t++) net[t] = Math.min(1, Y.nuc[t]/1000*ns)*p.nuc + Y.wind[t]/1000*p.wind + Y.solar[t]/1000*p.solar + Y.fixed[t]*0.1 - Y.cons[t]*0.1*k;
   const ok = C => { let s = C; for(let t=0;t<n;t++){ const x = net[t]; if(x>0) s = Math.min(C, s + x*e); else { const need = -x/e; if(need > s + 1e-9) return false; s -= need; } } return true; };
   const hi = 300000; if(!ok(hi)) return null;
   let lo = 0, up = hi; if(ok(0)) return 0;
@@ -157,6 +164,7 @@ function render(){
   const pct = 100*r.uns/r.dem, avgGW = r.dem/Y.cons.length;
   const R = (t,v,s) => '<div class="row"><h3>'+t+'</h3><div class="v">'+v+'</div><p>'+s+'</p></div>';
   $('results').innerHTML =
+    R('Bilan annuel de ce parc', nf(r.prod/1000) + ' TWh produits pour ' + nf(r.dem/1000) + ' TWh consommés', 'Un bilan annuel équilibré ne garantit pas les heures : le solaire produit à midi, la consommation culmine le soir d’hiver.') +
     R('Énergie manquante sur l’année', nf(r.uns/1000,2) + ' TWh (' + nf(pct,2) + ' % de la consommation)', 'Après stockage et gaz de secours. Zéro signifie que le parc tient toute l’année ' + year + '.') +
     R('Heures de déficit', nf(r.hours) + ' h sur ' + nf(Y.cons.length), 'Heures où la demande n’est pas couverte.') +
     R('Puissance de secours nécessaire à la pointe', nf(r.maxDef,1) + ' GW', 'Ce qu’il faudrait en plus du stockage pour ne jamais manquer. Parc gaz actuel : ' + nf(FC.filieres.gaz.parc_fin_mw[FC.last]/1000,1) + ' GW.') +
@@ -201,23 +209,24 @@ function drawTable(p){
 
 function setParams(o){ Object.entries(o).forEach(([k,v]) => { $(k).value = v; }); }
 function obsDemand(){ return Math.round(H.years[year].cons_twh); }
+function yp(k){ return Math.round(H.years[year].parc_mw[k]/100)/10; }
 
 function setup(){
   const ys = Object.keys(H.years); year = ys[ys.length-1];
   const l = FC.last, g = k => Math.round(FC.filieres[k].parc_fin_mw[l]/100)/10;
   ys.forEach(y => { const b = document.createElement('button'); b.type='button'; b.textContent=y; b.setAttribute('aria-pressed', y===year);
-    b.onclick = () => { year=y; document.querySelectorAll('#years button').forEach(x=>x.setAttribute('aria-pressed', x===b)); if(!demandEdited) $('demand').value = obsDemand(); render(); };
+    b.onclick = () => { year=y; document.querySelectorAll('#years button').forEach(x=>x.setAttribute('aria-pressed', x===b)); if(activePreset !== null && !P[activePreset][2]) setParams(P[activePreset][1]()); else if(!demandEdited) $('demand').value = obsDemand(); render(); };
     $('years').appendChild(b); });
-  const none = {batP:0,batE:0,hP:0,hE:0};
-  const P = [
-    ['France ' + l, () => ({nuc:g('nucleaire'), wind:g('eolien'), solar:g('solaire'), gas:g('gaz'), demand:obsDemand(), ...none}), false],
-    ['Sans nucléaire, parc ' + l, () => ({nuc:0, wind:g('eolien'), solar:g('solaire'), gas:g('gaz'), demand:obsDemand(), ...none}), false],
+  const none = {batP:0,batE:0,hP:0,hE:0,nucCF:''};
+  P = [
+    ['Parc réel de l’année', () => ({nuc:yp('nuc'), wind:yp('wind'), solar:yp('solar'), gas:g('gaz'), demand:obsDemand(), ...none}), false],
+    ['Même parc sans nucléaire', () => ({nuc:0, wind:yp('wind'), solar:yp('solar'), gas:g('gaz'), demand:obsDemand(), ...none}), false],
     ['Négawatt 2050', () => ({nuc:0, wind:77, solar:136, gas:23, demand:497, ...none}), true],
     ['Plan PCF 2023', () => ({nuc:83.3, wind:86, solar:178, gas:0, demand:970, ...none}), true]];
-  P.forEach(([t,f,ed]) => { const b = document.createElement('button'); b.type='button'; b.textContent=t;
-    b.onclick = () => { demandEdited = ed; setParams(f()); render(); }; $('presets').appendChild(b); });
-  IDS.forEach(id => $(id).addEventListener('input', () => { if(id==='demand') demandEdited = true; render(); }));
-  setParams(P[0][1]()); render();
+  P.forEach(([t,f,ed], i) => { const b = document.createElement('button'); b.type='button'; b.textContent=t;
+    b.onclick = () => { activePreset = i; demandEdited = ed; setParams(f()); render(); }; $('presets').appendChild(b); });
+  IDS.forEach(id => $(id).addEventListener('input', () => { activePreset = null; if(id==='demand') demandEdited = true; render(); }));
+  activePreset = 0; setParams(P[0][1]()); render();
 }
 
 (async function(){
