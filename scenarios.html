@@ -201,6 +201,7 @@ function setupParams(){
     const rs = await Promise.all(urls.map(u => fetch(u)));
     rs.forEach((r,i) => { if(!r.ok) throw new Error(urls[i] + ' : HTTP ' + r.status); });
     [D,F,P] = await Promise.all(rs.map(r => r.json()));
+    if(!D.rte) throw new Error('data/scenarios.json est l’ancienne version (sans les scénarios RTE). Remplacez-le par la nouvelle, puis rechargez la page avec Ctrl+F5.');
     setupParams(); drawTrajectories(); render();
     $('foot').innerHTML = '<p><strong>Sources.</strong> RTE, production annuelle et parc installé, via ODRÉ (Licence Ouverte 2.0). ' + D.rte.source + '. ' + D.negawatt.source + '. ' + D.pcf.source + '. Surfaces : Lovering et al., PLOS ONE 17(7), 2022. Émissions : GIEC, 5ᵉ rapport (valeurs à vérifier).</p><p>Réacteurs du plan PCF : ' + D.pcf.reacteurs + '.</p><p><strong>À savoir sur RTE.</strong> ' + D.rte.notes.join(' ') + '</p>';
   }catch(e){
