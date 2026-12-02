@@ -61,7 +61,7 @@ footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line);color:v
     <button type="button" data-m="fp" aria-pressed="true">Éolien : surface réellement occupée</button>
     <button type="button" data-m="sp" aria-pressed="false">Éolien : tout le périmètre des parcs</button>
   </div>
-  <div class="warn"><p><strong>Comment lire les émissions et les surfaces.</strong> Émissions en cycle de vie (fabrication comprise), donc pas comparables aux 19,6 g/kWh d’éCO2mix qui ne comptent que les émissions directes. Pour le gaz, le gaz « renouvelable » des scénarios est compté une fois à zéro (borne basse) et une fois comme du gaz fossile (borne haute). Les surfaces ne concernent que la production d’électricité : ni réseau, ni installations en mer, ni biomasse cultivée, et l’hydraulique existant n’est pas compté par défaut.</p></div>
+  <div class="warn"><p><strong>Comment lire les émissions et les surfaces.</strong> Émissions en cycle de vie (fabrication comprise), donc pas comparables aux 19,6 g/kWh d’éCO2mix qui ne comptent que les émissions directes. Pour le gaz, le gaz « renouvelable » des scénarios est compté une fois à zéro (borne basse) et une fois comme du gaz fossile (borne haute). Les surfaces ne concernent que la production d’électricité : ni réseau, ni installations en mer, ni biomasse cultivée, l’hydraulique existant n’est pas compté par défaut, et tout le solaire est supposé au sol tant que vous ne changez pas sa part (les toitures comptent pour zéro).</p></div>
 
   <h2>Les hypothèses (modifiables)</h2>
   <p>Les facteurs de charge sont mesurés par RTE (moyenne 2012-2025), sauf l’éolien en mer, qui n’est pas isolé dans nos données. Les émissions et les surfaces viennent de publications ; les valeurs marquées « à vérifier » sont à contrôler avant de les citer.</p>
@@ -89,7 +89,7 @@ const GCO2 = [['g_nuc','Nucléaire',12,'g/kWh','GIEC AR5, médiane, à vérifier
   ['g_bio','Bioénergies',230,'g/kWh','GIEC AR5 (biomasse dédiée), à vérifier'],['g_gas','Gaz fossile',490,'g/kWh','GIEC AR5 (cycle combiné), à vérifier'],
   ['g_coal','Charbon',820,'g/kWh','GIEC AR5, à vérifier'],['g_oil','Fioul',650,'g/kWh','estimation, à sourcer'],
   ['g_marine','Énergies marines',17,'g/kWh','GIEC AR5, à vérifier'],['g_geo','Géothermie',38,'g/kWh','GIEC AR5, à vérifier']];
-const LAND = [['l_nuc','Nucléaire',7.1,'ha/TWh','Lovering et al. 2022, médiane'],['l_solar','Solaire au sol',2000,'ha/TWh','Lovering et al. 2022, médiane'],
+const LAND = [['s_ground','Part du solaire installé au sol',100,'%','hypothèse haute, à sourcer (les toitures comptent pour 0)'],['l_nuc','Nucléaire',7.1,'ha/TWh','Lovering et al. 2022, médiane'],['l_solar','Solaire au sol',2000,'ha/TWh','Lovering et al. 2022, médiane'],
   ['l_wfp','Éolien, surface occupée',130,'ha/TWh','Lovering et al. 2022, médiane'],['l_wsp','Éolien, périmètre des parcs',12000,'ha/TWh','Lovering et al. 2022, médiane'],
   ['l_hydro','Hydraulique (barrages)',650,'ha/TWh','Lovering et al. 2022, médiane (moyenne : 15 000)'],['l_bio','Bioénergies (résidus)',130,'ha/TWh','Lovering et al. 2022, biomasse de résidus'],
   ['l_gas','Gaz',410,'ha/TWh','Lovering et al. 2022, emprise'],['l_coal','Charbon',1000,'ha/TWh','Lovering et al. 2022, médiane'],
@@ -130,7 +130,7 @@ function land(s){
   for(const k of FINE){
     if(k==='hydro' && !$('hydroOn').checked) continue;
     const per = k==='wind' ? inp(windMode==='sp' ? 'l_wsp' : 'l_wfp') : inp('l_' + k);
-    ha += (s.prod[k]||0) * per;
+    ha += (s.prod[k]||0) * per * (k==='solar' ? inp('s_ground')/100 : 1);
   }
   return ha/100;
 }
