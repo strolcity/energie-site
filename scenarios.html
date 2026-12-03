@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Le réel et huit scénarios pour 2050</title>
-<meta name="description" content="Le parc de 2025 mesuré par RTE, les six scénarios de RTE, le scénario négaWatt et le plan climat du PCF côte à côte : consommation, production, émissions, terrain.">
+<title>Le réel et sept scénarios pour 2050</title>
+<meta name="description" content="Le parc de 2025 mesuré par RTE, les cinq mix de production de RTE (décembre 2026), le scénario négaWatt et le plan climat du PCF côte à côte : consommation, production, émissions, terrain.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Literata:wght@400;600&display=swap" rel="stylesheet">
@@ -44,12 +44,12 @@ footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line);color:v
 <body>
 <main>
   <a href="index.html">← Retour à l’accueil</a>
-  <h1>Le réel et huit scénarios pour 2050</h1>
-  <p class="lead">Le parc de 2025 mesuré, les six scénarios de RTE (Futurs énergétiques 2050), le scénario négaWatt (2017) et le plan climat du PCF (version préliminaire de 2023), côte à côte. Ce qui est publié est distingué de ce qu’il a fallu estimer.</p>
+  <h1>Le réel et sept scénarios pour 2050</h1>
+  <p class="lead">Le parc de 2025 mesuré, les cinq mix de production de RTE (actualisation de décembre 2026), le scénario négaWatt (2017) et le plan climat du PCF (version préliminaire de 2023), côte à côte. Ce qui est publié est distingué de ce qu’il a fallu estimer.</p>
 
   <h2>La consommation d’électricité au fil des années</h2>
   <div class="panel chart"><canvas id="c1" role="img" aria-label="Consommation d’électricité : mesures RTE, négaWatt et plan PCF"></canvas></div>
-  <p class="note">Les trois points de RTE en 2050 sont ses trajectoires de consommation (550 TWh en sobriété, selon une présentation secondaire à vérifier, 645 en référence, 752 en réindustrialisation profonde). Les définitions diffèrent : « consommation totale » chez RTE, « vecteur électricité » chez négaWatt, « consommation d’électricité » dans le plan PCF (dont 43 TWh d’hydrogène exporté en 2050). À comparer avec prudence.</p>
+  <p class="note">RTE a relevé ses trajectoires : en 2050, 810 TWh pour la médiane (645 TWh dans l’édition de 2021), 682 en sobriété et 919 en réindustrialisation profonde. Les deux triangles sont ses scénarios d’échec de la neutralité carbone (646 et 749 TWh). Les définitions diffèrent : « consommation totale » chez RTE, « vecteur électricité » chez négaWatt, « consommation d’électricité » dans le plan PCF (dont 43 TWh d’hydrogène exporté en 2050). À comparer avec prudence.</p>
 
   <h2>Ce que chaque scénario produit</h2>
   <div class="panel chart"><canvas id="c2" role="img" aria-label="Production par filière et consommation, par scénario"></canvas></div>
@@ -116,9 +116,11 @@ function buildScenarios(){
           solar:C.production_solaire_2050_twh, bio:val('bioenergies',last), gas:0, coal:0, oil:0, marine:0, geo:0},
     cap:{nuc:cg.nuc, hydro:hydCap, wind:cg.wind_terrestre + cg.wind_mer, solar:cg.solar},
     tags:{nuc:'estimé', hydro:'estimé', wind:'estimé', solar:'publié', bio:'supposé inchangé', gas:'non précisé', other:'non précisé', cap:'publié'}, totTag:'estimé'};
-  const R = D.rte, rte = Object.entries(R.scenarios).map(([id,r]) => ({id:'rte_' + id, label:'RTE ' + id, gasRenew:true,
-    conso:{v:R.consommation_reference_2050_twh, t:'publié (référence)'}, prod:{nuc:r.prod_twh.nuc, hydro:r.prod_twh.hydro, wind:r.prod_twh.wind, solar:r.prod_twh.solar, bio:r.prod_twh.bio, gas:0, coal:0, oil:0, marine:r.prod_twh.marine, geo:0},
-    cap:{nuc:r.puissance_2050_gw.nuc, hydro:r.puissance_2050_gw.hydro_hors_step, wind:r.puissance_2050_gw.wind_terrestre + r.puissance_2050_gw.wind_mer, solar:r.puissance_2050_gw.solar}, tags:{all:'publié', gas:'secours : production non publiée'}, totTag:'publié : ' + nf(R.production_totale_2050_twh[id])}));
+  const R = D.rte2026, T = R.production_totale_hypothese_twh;
+  const rte = Object.entries(R.mix).map(([id,m]) => { const q = m.parts_production_2050_pct, c = m.puissance_2050_gw, tw = k => q[k]*T/100;
+    return {id:'rte_' + id, label:m.label, gasRenew:true, conso:{v:R.consommation_electricite_twh.mediane['2050'], t:'publié (médiane)'},
+      prod:{nuc:tw('nuc'), hydro:tw('hydro'), wind:tw('wind_on') + tw('wind_off'), solar:tw('solar'), bio:0, gas:tw('thermique'), coal:0, oil:0, marine:0, geo:0},
+      cap:{nuc:c.nuc, hydro:c.hydro, wind:c.wind_on + c.wind_off, solar:c.solar}, tags:{all:'estimé (part publiée)'}, totTag:'estimé : parts × ' + nf(T)}; });
   return [real, neg, pcf, ...rte];
 }
 const tagOf = (s,k) => (s.tags[k] || s.tags.all || '');
@@ -171,14 +173,17 @@ function drawCharts(){
 }
 
 function drawTrajectories(){
-  const N = D.negawatt, C = D.pcf;
+  const N = D.negawatt, C = D.pcf, Rt = D.rte2026.consommation_electricite_twh, ser = o => Object.entries(o).filter(([y]) => +y <= 2050).map(([y,v]) => ({x:+y, y:v}));
   const real = P.slice().sort((a,b) => a.annee-b.annee).map(r => ({x:r.annee, y:Math.round(r.consommation_totale)}));
   const mk = (label,color,data,dash) => ({label, data, borderColor:color, backgroundColor:color, borderWidth:3, pointRadius:4, tension:.15, borderDash:dash||[]});
   c1 = new Chart('c1', {type:'line', data:{datasets:[
     mk('Mesuré (RTE)','#16231f',real),
     mk('négaWatt 2017','#14899a',N.annees.map((a,i) => ({x:a, y:N.consommation_electricite_twh[i]})),[6,4]),
     mk('Plan PCF 2023','#b5483a',C.consommation_twh.map(r => ({x:r.annee, y:r.twh})),[6,4]),
-    Object.assign(mk('RTE 2050 : sobriété, référence, réindustrialisation','#3a4fb5',[{x:2050,y:D.rte.consommation_variantes_2050_twh.sobriete},{x:2050,y:D.rte.consommation_reference_2050_twh},{x:2050,y:D.rte.consommation_variantes_2050_twh.reindustrialisation_profonde}]), {showLine:false, pointStyle:'rectRot', pointRadius:7})]},
+    mk('RTE déc. 2026, médiane','#3a4fb5',ser(Rt.mediane)),
+    mk('RTE déc. 2026, sobriété','#6098c8',ser(Rt.sobriete)),
+    mk('RTE déc. 2026, réindustrialisation','#1f2f8a',ser(Rt.reindustrialisation_profonde)),
+    Object.assign(mk('RTE déc. 2026, scénarios d’échec','#80868b',[{x:2050,y:Rt.quasi_atteinte['2050']},{x:2050,y:Rt.decarbonation_lente['2050']}]), {showLine:false, pointStyle:'triangle', pointRadius:7})]},
     options:{maintainAspectRatio:false, interaction:{mode:'nearest', intersect:false}, scales:{x:{type:'linear', min:2010, max:2050, ticks:{callback:v => String(v), stepSize:5}}, y:{title:{display:true,text:'TWh'}, min:0}},
       plugins:{legend:{position:'bottom'}, tooltip:{callbacks:{label:c => c.dataset.label + ' ' + c.parsed.x + ' : ' + nf(c.parsed.y) + ' TWh'}}}}});
 }
@@ -201,9 +206,9 @@ function setupParams(){
     const rs = await Promise.all(urls.map(u => fetch(u)));
     rs.forEach((r,i) => { if(!r.ok) throw new Error(urls[i] + ' : HTTP ' + r.status); });
     [D,F,P] = await Promise.all(rs.map(r => r.json()));
-    if(!D.rte) throw new Error('data/scenarios.json est l’ancienne version (sans les scénarios RTE). Remplacez-le par la nouvelle, puis rechargez la page avec Ctrl+F5.');
+    if(!D.rte2026) throw new Error('data/scenarios.json est l’ancienne version (sans l’actualisation RTE de décembre 2026). Remplacez-le par la nouvelle, puis rechargez la page avec Ctrl+F5.');
     setupParams(); drawTrajectories(); render();
-    $('foot').innerHTML = '<p><strong>Sources.</strong> RTE, production annuelle et parc installé, via ODRÉ (Licence Ouverte 2.0). ' + D.rte.source + '. ' + D.negawatt.source + '. ' + D.pcf.source + '. Surfaces : Lovering et al., PLOS ONE 17(7), 2022. Émissions : GIEC, 5ᵉ rapport (valeurs à vérifier).</p><p>Réacteurs du plan PCF : ' + D.pcf.reacteurs + '.</p><p><strong>À savoir sur RTE.</strong> ' + D.rte.notes.join(' ') + '</p>';
+    $('foot').innerHTML = '<p><strong>Sources.</strong> RTE, production annuelle et parc installé, via ODRÉ (Licence Ouverte 2.0). ' + D.rte2026.source + '. ' + D.negawatt.source + '. ' + D.pcf.source + '. Surfaces : Lovering et al., PLOS ONE 17(7), 2022. Émissions : GIEC, 5ᵉ rapport (valeurs à vérifier).</p><p>Réacteurs du plan PCF : ' + D.pcf.reacteurs + '.</p><p><strong>À savoir sur RTE.</strong> ' + D.rte2026.hypothese_production + ' ' + D.rte2026.notes.join(' ') + '</p>';
   }catch(e){
     $('error').innerHTML = '<p class="err"><strong>Impossible de charger les données.</strong> ' + e.message + '<br>En local, ouvrez la page via un serveur (<code>python -m http.server 8000</code>).</p>';
   }

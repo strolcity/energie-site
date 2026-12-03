@@ -362,5 +362,201 @@
    "La consommation de référence (645 TWh) est la même pour les six scénarios ; la variante « sobriété » (550 TWh) vient d'une présentation secondaire, à vérifier.",
    "Les puissances d'hydraulique de RTE (22 GW) excluent les STEP, contrairement au parc mesuré (25,7 GW)."
   ]
+ },
+ "rte2026": {
+  "titre": "RTE, Actualisation des Futurs énergétiques, point d'étape (décembre 2026)",
+  "source": "RTE, Actualisation des Futurs énergétiques – Point d'étape, publié le 2 décembre 2026 (premier volet : consommation et production ; l'analyse économique et environnementale est annoncée pour début 2027)",
+  "consommation_electricite_twh": {
+   "mediane": {
+    "2030": 495,
+    "2040": 684,
+    "2050": 810,
+    "2060": 805
+   },
+   "sobriete": {
+    "2030": 481,
+    "2040": 615,
+    "2050": 682
+   },
+   "reindustrialisation_profonde": {
+    "2030": 511,
+    "2040": 745,
+    "2050": 919
+   },
+   "quasi_atteinte": {
+    "2050": 749
+   },
+   "decarbonation_lente": {
+    "2050": 646
+   }
+  },
+  "edition_2021_reference_2050_twh": 645,
+  "hausse_annoncee_par_rte_twh": "+130 à +170 pour les trois trajectoires de neutralité carbone",
+  "production_totale_hypothese_twh": 810,
+  "hypothese_production": "RTE ne publie pas, dans les pages lues, le total produit en 2050 : on retient la consommation médiane (810 TWh) et on applique les parts de production publiées. Contrôle : on retrouve des facteurs de charge de l'ordre de 65 à 69 % pour le nucléaire et de 37 à 38 % pour l'éolien en mer, cohérents avec les hypothèses habituelles.",
+  "mix": {
+   "M0": {
+    "label": "RTE M0",
+    "description": "Sortie du nucléaire en 2050, développement massif des renouvelables et de la flexibilité de consommation",
+    "parts_production_2050_pct": {
+     "nuc": 0,
+     "hydro": 6,
+     "solar": 38,
+     "wind_on": 31,
+     "wind_off": 20,
+     "thermique": 5
+    },
+    "puissance_2050_gw": {
+     "nuc": 0,
+     "hydro": 22,
+     "solar": 288,
+     "solar_dont_equilibrage": 38,
+     "wind_on": 120,
+     "wind_on_dont_equilibrage": 20,
+     "wind_off": 50
+    },
+    "flexibilites_gw": {
+     "step": 15,
+     "batteries": 69,
+     "thermique_neuf": 43,
+     "v2g_pct": 20,
+     "electrolyse_flexible_pct": 93,
+     "industrie_effacable_pct": 26
+    }
+   },
+   "M2": {
+    "label": "RTE M2",
+    "description": "Réacteurs existants exploités jusqu'à 60, 70 et 80 ans, pas de relance, fort développement des renouvelables",
+    "parts_production_2050_pct": {
+     "nuc": 35,
+     "hydro": 6,
+     "solar": 21,
+     "wind_on": 22,
+     "wind_off": 13,
+     "thermique": 2
+    },
+    "puissance_2050_gw": {
+     "nuc": 50,
+     "hydro": 22,
+     "solar": 143,
+     "solar_dont_equilibrage": 13,
+     "wind_on": 75,
+     "wind_on_dont_equilibrage": 7,
+     "wind_off": 31
+    },
+    "flexibilites_gw": {
+     "step": 11,
+     "batteries": 22,
+     "thermique_neuf": 18,
+     "v2g_pct": 15,
+     "electrolyse_flexible_pct": 90,
+     "industrie_effacable_pct": 26
+    }
+   },
+   "N1": {
+    "label": "RTE N1",
+    "description": "Déclassement de référence entre 60 et 80 ans, 6 EPR2 en 2050 et 14 en 2060",
+    "parts_production_2050_pct": {
+     "nuc": 44,
+     "hydro": 6,
+     "solar": 17,
+     "wind_on": 18,
+     "wind_off": 13,
+     "thermique": 1
+    },
+    "puissance_2050_gw": {
+     "nuc": 60,
+     "hydro": 22,
+     "solar": 116,
+     "solar_dont_equilibrage": 6,
+     "wind_on": 61,
+     "wind_on_dont_equilibrage": 3,
+     "wind_off": 29
+    },
+    "flexibilites_gw": {
+     "step": 8.5,
+     "batteries": 15,
+     "thermique_neuf": 14,
+     "v2g_pct": 15,
+     "electrolyse_flexible_pct": 90,
+     "industrie_effacable_pct": 26
+    }
+   },
+   "N3": {
+    "label": "RTE N3",
+    "description": "Relance forte du nucléaire : 14 EPR2 en 2050 et 24 en 2060, ralentissement des renouvelables",
+    "parts_production_2050_pct": {
+     "nuc": 52,
+     "hydro": 6,
+     "solar": 14,
+     "wind_on": 15,
+     "wind_off": 10,
+     "thermique": 1
+    },
+    "puissance_2050_gw": {
+     "nuc": 74,
+     "hydro": 22,
+     "solar": 94,
+     "solar_dont_equilibrage": 2,
+     "wind_on": 50,
+     "wind_on_dont_equilibrage": 1,
+     "wind_off": 23
+    },
+    "flexibilites_gw": {
+     "step": 8.5,
+     "batteries": 8,
+     "thermique_neuf": 10,
+     "v2g_pct": 15,
+     "electrolyse_flexible_pct": 90,
+     "industrie_effacable_pct": 26
+    }
+   },
+   "N4": {
+    "label": "RTE N4",
+    "description": "Relance massive du nucléaire : 22 EPR2 en 2050 et 32 en 2060, renouvelables stagnant dès 2040",
+    "parts_production_2050_pct": {
+     "nuc": 66,
+     "hydro": 8,
+     "solar": 9,
+     "wind_on": 10,
+     "wind_off": 5,
+     "thermique": 0
+    },
+    "puissance_2050_gw": {
+     "nuc": 88,
+     "hydro": 24,
+     "solar": 60,
+     "solar_dont_equilibrage": 0,
+     "wind_on": 35,
+     "wind_on_dont_equilibrage": 0,
+     "wind_off": 8
+    },
+    "flexibilites_gw": {
+     "step": 8.5,
+     "batteries": 7,
+     "thermique_neuf": 3,
+     "v2g_pct": 15,
+     "electrolyse_flexible_pct": 90,
+     "industrie_effacable_pct": 26
+    }
+   }
+  },
+  "valeurs_2025": {
+   "solar": 30,
+   "wind_on": 24,
+   "wind_off": 2,
+   "hydro": 21,
+   "nuc": 63,
+   "step": 5,
+   "batteries": 1.6,
+   "thermique": 17
+  },
+  "autres_hypotheses_communes": "Imports d'environ 28 GW, exports d'environ 32 GW, bioénergies d'environ 1 GW, énergies marines de 0,5 à 3 GW",
+  "notes": [
+   "Les parts de production sont lues sur un graphique (anneaux) : à contrôler sur la page 44 du document ; les parts de N4 pour l'éolien en mer (~5 %) sont déduites par différence avec les 32 % d'énergies renouvelables annoncés.",
+   "Les 'capacités pour équilibrage' (solaire et éolien terrestre) servent à produire du gaz de synthèse pour les centrales thermiques : elles ne livrent pas directement le réseau.",
+   "Les puissances nucléaires sont : ~50 GW de parc existant en 2050 (63 GW fin 2025) plus les EPR2 et quelques SMR du mix.",
+   "Le second volet (coûts complets, impacts environnementaux dont l'emprise au sol) est annoncé pour début 2027."
+  ]
  }
 }
