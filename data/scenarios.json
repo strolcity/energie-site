@@ -120,7 +120,14 @@
    "Gaz réseau : le tableau 77 précise qu'il s'agit de la part de gaz renouvelable du réseau.",
    "Le « vecteur électricité » du tableau 79 n'a pas exactement la définition de la consommation mesurée par RTE.",
    "Lecture automatique du PDF : chiffres à relire sur le tableau original avant publication."
-  ]
+  ],
+  "eolien_detail_2050": {
+   "terrestre_mw": 49443,
+   "terrestre_twh": 131,
+   "mer_mw": 27829,
+   "mer_twh": 115,
+   "source": "tableau 77, lecture à relire sur le PDF"
+  }
  },
  "pcf": {
   "label": "Plan PCF 2050",
@@ -557,6 +564,30 @@
    "Les 'capacités pour équilibrage' (solaire et éolien terrestre) servent à produire du gaz de synthèse pour les centrales thermiques : elles ne livrent pas directement le réseau.",
    "Les puissances nucléaires sont : ~50 GW de parc existant en 2050 (63 GW fin 2025) plus les EPR2 et quelques SMR du mix.",
    "Le second volet (coûts complets, impacts environnementaux dont l'emprise au sol) est annoncé pour début 2027."
-  ]
+  ],
+  "consommation_par_usage_2050_twh": {
+   "mediane": {
+    "industrie": 141,
+    "logement_bureaux": 231,
+    "transports": 154,
+    "h2_captage": 120,
+    "numerique": 50
+   },
+   "sobriete": {
+    "industrie": 138,
+    "logement_bureaux": 220,
+    "transports": 129,
+    "h2_captage": 60,
+    "numerique": 35
+   },
+   "reindustrialisation_profonde": {
+    "industrie": 193,
+    "logement_bureaux": 236,
+    "transports": 155,
+    "h2_captage": 133,
+    "numerique": 77
+   },
+   "note": "Valeurs lues sur les histogrammes de RTE (pages 16 à 18), à ±5 TWh près, en mesurant la hauteur de chaque segment et en la rapportant au total publié (810, 682 et 919 TWh). Regroupements : logement et bureaux = résidentiel + tertiaire ; hydrogène, carburants de synthèse et captage = « hydrogène et dérivés » + « CCUS hors industrie ». Reste, non réglable : agriculture, autres usages de la branche énergie et pertes de réseau, environ 16 % des cinq usages."
+  }
  }
 }

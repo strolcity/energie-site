@@ -1,0 +1,119 @@
+{
+ "facteurs_de_charge_pct": {
+  "nuc": {
+   "v": 67,
+   "statut": "RTE 2026 : 65 à 69 % impliqués par les mix 2050 ; mesuré 2012-2025 : 67,8 %"
+  },
+  "sol": {
+   "v": 14,
+   "statut": "RTE : 13 à 14 % ; mesuré 2012-2025 : 14,3 %"
+  },
+  "won": {
+   "v": 27,
+   "statut": "RTE 2026 : 26 à 29 % impliqués par les mix 2050 ; mesuré 2012-2025 : 23,4 %"
+  },
+  "wof": {
+   "v": 39,
+   "statut": "RTE : environ 41 % (37 à 46 %) ; mix 2026 : 37 à 41 %"
+  },
+  "hyd": {
+   "v": 25,
+   "statut": "RTE 2026 : environ 25 % (49 TWh pour 22 GW) ; mesuré : 28 %"
+  }
+ },
+ "autres_renouvelables_twh": {
+  "v": 7,
+  "statut": "bioénergies (~1 GW) et énergies marines (0,5 à 3 GW) de RTE ; ordre de grandeur"
+ },
+ "nucleaire_existant_2050_gw": {
+  "v": 50,
+  "statut": "RTE 2026 : ~50 GW de parc existant en 2050 (63 GW fin 2025)"
+ },
+ "epr2_gw": {
+  "v": 1.67,
+  "statut": "déduit de RTE 2026 (10 GW pour 6 EPR2)"
+ },
+ "stockage_court": {
+  "duree_h": {
+   "v": 4,
+   "statut": "hypothèse prudente, à sourcer"
+  },
+  "rendement_pct": {
+   "v": 85,
+   "statut": "hypothèse, à sourcer"
+  }
+ },
+ "electrolyse_taux_charge_pct": {
+  "v": 50,
+  "statut": "hypothèse, à sourcer"
+ },
+ "autres_usages_ratio": {
+  "v": 0.16,
+  "statut": "déduit des histogrammes RTE (agriculture, branche énergie, pertes)"
+ },
+ "emissions_g_kwh": {
+  "nuc": [
+   12,
+   "GIEC AR5, médiane, à vérifier"
+  ],
+  "hydro": [
+   24,
+   "GIEC AR5, médiane, à vérifier"
+  ],
+  "wind": [
+   11,
+   "GIEC AR5, à vérifier"
+  ],
+  "solar": [
+   48,
+   "GIEC AR5 (grandes centrales), à vérifier"
+  ],
+  "bio": [
+   230,
+   "GIEC AR5 (biomasse dédiée), à vérifier"
+  ],
+  "gas": [
+   490,
+   "GIEC AR5 (cycle combiné) ; borne haute"
+  ]
+ },
+ "surface_ha_twh": {
+  "nuc": [
+   7.1,
+   "Lovering et al. 2022, médiane"
+  ],
+  "solar": [
+   2000,
+   "Lovering et al. 2022, solaire au sol"
+  ],
+  "wind_fp": [
+   130,
+   "Lovering et al. 2022, surface occupée"
+  ],
+  "wind_sp": [
+   12000,
+   "Lovering et al. 2022, périmètre des parcs"
+  ],
+  "hydro": [
+   650,
+   "Lovering et al. 2022, médiane"
+  ],
+  "bio": [
+   130,
+   "Lovering et al. 2022, résidus"
+  ],
+  "gas": [
+   410,
+   "Lovering et al. 2022, emprise"
+  ]
+ },
+ "part_solaire_au_sol_pct": {
+  "v": 100,
+  "statut": "hypothèse haute, à sourcer (les toitures comptent pour 0)"
+ },
+ "seuils_verdict_heures": {
+  "tient": 3,
+  "justesse": 50,
+  "statut": "seuils choisis pour ce site ; le critère français de sécurité d'approvisionnement est de l'ordre de 3 h par an (à vérifier)"
+ }
+}
