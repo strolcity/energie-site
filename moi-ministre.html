@@ -88,6 +88,7 @@ footer{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--line);color
   <h2 style="margin-top:2rem">Pourquoi ça ne tient pas ?</h2>
   <p>Le simulateur est volontairement dur : par défaut, ni imports ni effacement. RTE, lui, dimensionne ses mix dans un système interconnecté à l’échelle européenne. Chaque ligne ajoute un moyen que RTE suppose, pour voir lequel fait basculer le verdict.</p>
   <div class="panel scroll"><table id="sens"></table></div>
+  <p class="warn note" id="m0note" style="display:none"></p>
 
   <div class="warn"><p><strong>Ce que suppose ce simulateur.</strong> La France est isolée, sauf les imports que vous accordez. La consommation reprend la forme des années passées, mise à l’échelle ; l’hydrogène en est retiré et traité comme demande pilotable. Éolien, solaire et hydraulique reprennent la forme des années passées, rapportée au facteur de charge choisi : la variation d’une année à l’autre est conservée. Le nucléaire reprend la forme moyenne des cinq années (saisonnalité conservée, mais pas les arrêts exceptionnels de 2022), sauf si vous cochez la case dans les hypothèses. L’effacement de consommation est supposé sans report. Les batteries et les STEP sont regroupées avec une autonomie unique. Les coûts ne sont pas encore calculés : RTE annonce son analyse économique pour début 2027.</p></div>
 
@@ -258,11 +259,16 @@ function compute(){
     card('Rythme à tenir jusqu’en 2050', snap ? 'Parc de ' + last : sg(dS) + ' GW/an de solaire', snap ? nucTxt : 'Record observé : ' + nf(rec.solRec,1) + '. Éolien : ' + sg(dW) + ' GW/an (record ' + nf(rec.windRec,1) + '). ' + nucTxt);
   const worstOf = V => { const rr = ys.map(y => sim(HR.years[y], V)); return rr.reduce((a,r) => r.hours > a.hours ? r : a, rr[0]); };
   const both = {...S, g:{...S.g, imp:Math.max(S.g.imp,28), dr:Math.max(S.g.dr,15)}};
-  const vars = [['Tel que réglé', worst], ['Avec 28 GW d’imports (hypothèse de RTE)', worstOf({...S, g:{...S.g, imp:Math.max(S.g.imp,28)}})],
-    ['Avec 15 GW de consommation effaçable', worstOf({...S, g:{...S.g, dr:Math.max(S.g.dr,15)}})], ['Avec les deux', worstOf(both)]];
+  const impAlt = S.g.imp < 28 ? 28 : 0, drAlt = S.g.dr < 15 ? 15 : 0, rB = worstOf(both);
+  const vars = [['Tel que réglé', worst], [impAlt ? 'Avec 28 GW d’imports (hypothèse de RTE)' : 'Sans imports', worstOf({...S, g:{...S.g, imp:impAlt}})],
+    [drAlt ? 'Avec 15 GW de consommation effaçable' : 'Sans effacement de consommation', worstOf({...S, g:{...S.g, dr:drAlt}})], ['Avec 28 GW d’imports et 15 GW d’effacement (hypothèses de RTE)', rB]];
   if(!S.nucYear) vars.push(['Tel que réglé, avec les arrêts nucléaires observés (test de résistance)', worstOf({...S, nucYear:true})]);
   $('sens').innerHTML = '<tr><th>Hypothèse</th><th>Pire année : heures de déficit</th><th>Énergie manquante</th></tr>' + vars.map(([l,r]) => '<tr><td>' + l + '</td><td>' + nf(r.hours) + ' h</td><td>' + nf(r.uns/1000,2) + ' TWh</td></tr>').join('');
-  $('v1sub').textContent = 'Avec imports et effacement de RTE : ' + nf(vars[3][1].hours) + ' h';
+  const c2 = rB.hours <= thr.tient ? ['Tient l’année','ok'] : rB.hours <= thr.justesse ? ['Tient de justesse','mid'] : ['Ne tient pas','bad'];
+  $('v1sub').innerHTML = 'Avec imports et effacement de RTE : <b class="' + c2[1] + '">' + c2[0] + '</b> (' + nf(rB.hours) + ' h)';
+  const m0 = $('m0note'); const isM0 = document.querySelector('#presets button[aria-pressed="true"]')?.textContent === 'RTE M0';
+  m0.style.display = isM0 ? 'block' : 'none';
+  if(isM0) m0.innerHTML = '<strong>Point de repère.</strong> Pour M0, RTE chiffre le gaz de bouclage en puissance à environ 70 TWh PCI (page 52 de l’actualisation), soit de l’ordre de 30 à 40 TWh d’électricité avec un rendement de 45 à 55 % (hypothèse de ma part). Ici, le secours consomme de ' + nf(Math.min(...R.map(r => r.th))/1000) + ' à ' + nf(Math.max(...R.map(r => r.th))/1000) + ' TWh selon l’année : le simulateur est plus exigeant que RTE.';
   drawCharts(S, I);
   $('ctot').textContent = 'Total : ' + nf(S.cons) + ' TWh (dont ' + nf(S.aut) + ' TWh d’agriculture, branche énergie et pertes de réseau, calculés)';
   $('ptot').textContent = 'Production : ' + nf(I.totalTWh) + ' TWh dont ' + nf(I.th) + ' TWh de secours en moyenne';
