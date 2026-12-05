@@ -85,7 +85,11 @@ footer{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--line);color
   <p>Votre parc rejoue cinq années de météo et de consommation réelles (2021 à 2025). L’hydrogène est produit seulement quand il y a du surplus.</p>
   <div class="panel scroll"><table id="yt"></table></div>
 
-  <div class="warn"><p><strong>Ce que suppose ce simulateur.</strong> La France est isolée, sauf les imports que vous accordez. La consommation reprend la forme des années passées, mise à l’échelle ; l’hydrogène en est retiré et traité comme demande pilotable. Éolien, solaire, nucléaire et hydraulique reprennent la forme des années passées, rapportée au facteur de charge choisi : la variation d’une année à l’autre est conservée. Les batteries et les STEP sont regroupées avec une autonomie unique. Les coûts ne sont pas encore calculés : RTE annonce son analyse économique pour début 2027.</p></div>
+  <h2 style="margin-top:2rem">Pourquoi ça ne tient pas ?</h2>
+  <p>Le simulateur est volontairement dur : par défaut, ni imports ni effacement. RTE, lui, dimensionne ses mix dans un système interconnecté à l’échelle européenne. Chaque ligne ajoute un moyen que RTE suppose, pour voir lequel fait basculer le verdict.</p>
+  <div class="panel scroll"><table id="sens"></table></div>
+
+  <div class="warn"><p><strong>Ce que suppose ce simulateur.</strong> La France est isolée, sauf les imports que vous accordez. La consommation reprend la forme des années passées, mise à l’échelle ; l’hydrogène en est retiré et traité comme demande pilotable. Éolien, solaire et hydraulique reprennent la forme des années passées, rapportée au facteur de charge choisi : la variation d’une année à l’autre est conservée. Le nucléaire reprend la forme moyenne des cinq années (saisonnalité conservée, mais pas les arrêts exceptionnels de 2022), sauf si vous cochez la case dans les hypothèses. L’effacement de consommation est supposé sans report. Les batteries et les STEP sont regroupées avec une autonomie unique. Les coûts ne sont pas encore calculés : RTE annonce son analyse économique pour début 2027.</p></div>
 
   <details><summary>Les hypothèses (modifiables)</summary>
     <p class="note">Les valeurs marquées « à vérifier » ou « à sourcer » sont à contrôler avant de les citer.</p>
@@ -94,7 +98,7 @@ footer{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--line);color
       <button type="button" data-m="fp" aria-pressed="true">Éolien : surface réellement occupée</button>
       <button type="button" data-m="sp" aria-pressed="false">Éolien : tout le périmètre des parcs</button>
     </div>
-    <label><input type="checkbox" id="hydroOn"> Compter l’hydraulique dans les surfaces</label>
+    <label><input type="checkbox" id="hydroOn"> Compter l’hydraulique dans les surfaces</label><br><label><input type="checkbox" id="nucYear"> Garder les arrêts nucléaires de chaque année (test de résistance)</label>
   </details>
 
   <div id="error"></div>
@@ -113,10 +117,10 @@ const USES = [['ind','Industrie',0,300],['log','Logement et bureaux',100,400],['
   ['h2','Hydrogène, carburants de synthèse, captage du CO₂',0,300],['num','Numérique (centres de données)',0,150]];
 const PRODS = [['nuc','Nucléaire',0,120,1],['sol','Solaire',0,350,1],['won','Éolien terrestre',0,150,1],['wof','Éolien en mer',0,80,1],
   ['hyd','Hydraulique',15,35,.5],['the','Centrales de secours (gaz décarboné)',0,60,1]];
-const FLEX = [['bat','Batteries et STEP',0,100,1],['imp','Imports accordés aux heures de déficit',0,40,1]];
+const FLEX = [['bat','Batteries et STEP',0,100,1],['dr','Consommation effaçable aux heures de déficit',0,40,1],['imp','Imports accordés aux heures de déficit',0,40,1]];
 const NAMES = {nuc:'Nucléaire',hydro:'Hydraulique',wind:'Éolien',solar:'Solaire',bio:'Bioénergies et autres renouvelables',gas:'Gaz'};
 const LNAMES = {nuc:'Nucléaire',solar:'Solaire au sol',wind_fp:'Éolien, surface occupée',wind_sp:'Éolien, périmètre des parcs',hydro:'Hydraulique',bio:'Bioénergies',gas:'Gaz de secours'};
-let snap = true, D, F, HR, PA, P, REF, charts = {}, PR = [], raf = 0, windMode = 'fp', last, rec = {};
+let NS, snap = true, D, F, HR, PA, P, REF, charts = {}, PR = [], raf = 0, windMode = 'fp', last, rec = {};
 
 const slider = (id,label,min,max,step,unit,c,hint) =>
   '<div class="sl" style="--c:' + c + '"><div class="top"><label for="' + id + '"><span class="sw"></span>' + label + '</label><b id="' + id + '_o"></b></div>' +
@@ -141,19 +145,19 @@ function buildPresets(){
   const y = last;
   PR = [{name:'France ' + y, note:'Production et puissances de ' + y + ' mesurées (RTE). Répartition par usage indicative : seul le total est mesuré. Hydraulique hors STEP. Le gaz n’est compté que comme secours : la production thermique réelle (16 TWh de gaz en ' + y + ') est donc absente, et les émissions affichées sont inférieures aux émissions réelles. Sans imports, une année comme 2022 manquerait d’électricité : la France en a importé cette année-là.',
     cons:usage(P.find(r => r.annee == y).consommation_totale,{h2:0,num:5}),
-    gw:{nuc:g('nucleaire').parc_fin_mw[y]/1000, sol:g('solaire').parc_fin_mw[y]/1000, won:g('eolien').parc_fin_mw[y]/1000, wof:0, hyd:21, the:17, bat:6.6, imp:0},
+    gw:{nuc:g('nucleaire').parc_fin_mw[y]/1000, sol:g('solaire').parc_fin_mw[y]/1000, won:g('eolien').parc_fin_mw[y]/1000, wof:0, hyd:21, the:17, bat:6.6, dr:0, imp:0},
     twh:{nuc:g('nucleaire').production_twh[y], sol:g('solaire').production_twh[y], won:g('eolien').production_twh[y], hyd:g('hydraulique').production_twh[y]}, oth:g('bioenergies').production_twh[y]}];
   Object.entries(R.mix).forEach(([id,m]) => { const q = m.parts_production_2050_pct, c = m.puissance_2050_gw, f = m.flexibilites_gw, tw = k => q[k]*T/100;
-    PR.push({name:m.label, note:m.description + '. Parts de production lues sur le graphique de RTE (à contrôler) ; total supposé égal à 810 TWh. Solaire et éolien terrestre hors capacités d’équilibrage (gaz de synthèse).',
-      cons:mu, gw:{nuc:c.nuc, sol:c.solar - c.solar_dont_equilibrage, won:c.wind_on - c.wind_on_dont_equilibrage, wof:c.wind_off, hyd:c.hydro, the:f.thermique_neuf, bat:f.batteries + f.step, imp:0},
+    PR.push({name:m.label, note:m.description + '. Parts de production lues sur le graphique de RTE (à contrôler) ; total supposé égal à 810 TWh. Solaire et éolien terrestre hors capacités d’équilibrage (gaz de synthèse). Effacement de 15 GW repris de l’édition 2021 de RTE ; RTE dimensionne ses mix dans un système interconnecté à l’échelle européenne, ce que le curseur d’imports permet de reproduire.',
+      cons:mu, gw:{nuc:c.nuc, sol:c.solar - c.solar_dont_equilibrage, won:c.wind_on - c.wind_on_dont_equilibrage, wof:c.wind_off, hyd:c.hydro, the:f.thermique_neuf, bat:f.batteries + f.step, dr:15, imp:0},
       twh:{nuc:tw('nuc'), sol:tw('solar'), won:tw('wind_on'), wof:tw('wind_off'), hyd:tw('hydro')}, oth:0}); });
   const N = D.negawatt, ew = N.eolien_detail_2050, i = N.annees.length - 1, p = k => N.production_twh[k][i];
   PR.push({name:'Négawatt 2050', note:'Puissances et productions publiées (tableau 77, à relire). Consommation de 463 TWh répartie proportionnellement à la médiane RTE : la répartition par usage de négaWatt n’est pas reprise.',
-    cons:usage(N.consommation_electricite_twh[i]), gw:{nuc:0, sol:N.puissance_2050_mw.solar/1000, won:ew.terrestre_mw/1000, wof:ew.mer_mw/1000, hyd:N.puissance_2050_mw.hydro/1000, the:(N.puissance_2050_mw.gas + N.puissance_2050_mw.oil)/1000, bat:0, imp:0},
+    cons:usage(N.consommation_electricite_twh[i]), gw:{nuc:0, sol:N.puissance_2050_mw.solar/1000, won:ew.terrestre_mw/1000, wof:ew.mer_mw/1000, hyd:N.puissance_2050_mw.hydro/1000, the:(N.puissance_2050_mw.gas + N.puissance_2050_mw.oil)/1000, bat:0, dr:0, imp:0},
     twh:{sol:p('solar'), won:ew.terrestre_twh, wof:ew.mer_twh, hyd:p('hydro')}, oth:p('marine') + p('bio') + p('geo')});
   const C = D.pcf, cg = C.puissance_2050_gw;
-  PR.push({name:'Plan PCF 2023', note:'Puissances publiées ; seul le solaire (218 TWh) l’est en production, le reste utilise les facteurs de charge ci-dessous. Consommation de 970 TWh répartie proportionnellement à la médiane RTE (répartition du plan non reprise). Version préliminaire, révision annoncée le 14 décembre 2026.',
-    cons:usage(C.consommation_twh.at(-1).twh), gw:{nuc:cg.nuc, sol:cg.solar, won:cg.wind_terrestre, wof:cg.wind_mer, hyd:g('hydraulique').parc_fin_mw[y]/1000 + cg.hydro_en_plus, the:0, bat:0, imp:0},
+  PR.push({name:'Plan PCF 2023', note:'Puissances publiées ; seul le solaire (218 TWh) l’est en production, le reste utilise les facteurs de charge ci-dessous. Consommation de 970 TWh répartie proportionnellement à la médiane RTE (répartition du plan non reprise). Le plan garde les centrales à gaz (alimentées en biogaz) pour les pointes extrêmes et double les STEP, sans donner de puissance : on retient ici, par hypothèse, le parc thermique actuel (17 GW) et des STEP doublées (10 GW). Version préliminaire, révision annoncée le 14 décembre 2026.',
+    cons:usage(C.consommation_twh.at(-1).twh), gw:{nuc:cg.nuc, sol:cg.solar, won:cg.wind_terrestre, wof:cg.wind_mer, hyd:g('hydraulique').parc_fin_mw[y]/1000 + cg.hydro_en_plus, the:17, bat:10, dr:0, imp:0},
     twh:{sol:C.production_solaire_2050_twh}, oth:g('bioenergies').production_twh[y]});
   PR.forEach((p,i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = p.name; b.onclick = () => applyPreset(i); $('presets').appendChild(b); });
 }
@@ -191,20 +195,22 @@ function state(){
 
 // ---------- simulation heure par heure ----------
 function prepHourly(){
-  const ys = Object.keys(HR.years), n = ys.length; REF = {cons:0, nuc:0, wind:0, solar:0, fixed:0};
+  const ys = Object.keys(HR.years), n = ys.length; REF = {cons:0, nuc:0, wind:0, solar:0, fixed:0}; NS = new Float64Array(8760); const cnt = new Float64Array(8760);
   ys.forEach(y => { const Y = HR.years[y], s = {cons:0, nuc:0, wind:0, solar:0, fixed:0};
     for(let t=0;t<Y.cons.length;t++){ s.cons += Y.cons[t]*0.1; s.fixed += Y.fixed[t]*0.1; s.nuc += Y.nuc[t]/1000; s.wind += Y.wind[t]/1000; s.solar += Y.solar[t]/1000; }
-    for(const k in REF) REF[k] += s[k]/n; });
+    for(const k in REF) REF[k] += s[k]/n;
+    for(let t=0;t<8760;t++){ NS[t] += Y.nuc[t]; cnt[t]++; } });
+  let sn = 0; for(let t=0;t<8760;t++){ NS[t] /= cnt[t]; sn += NS[t]/1000; } REF.nucAvg = sn;
 }
 function sim(Y, S){
   const n = Y.cons.length, g = S.g, P = S.prod;
-  const fN = P.nuc*1000/REF.nuc, fW = (P.won + P.wof)*1000/REF.wind, fS = P.sol*1000/REF.solar, fF = (P.hyd + P.oth)*1000/REF.fixed, fD = S.rigid*1000/REF.cons;
+  const fN = P.nuc*1000/REF.nuc, fNa = P.nuc*1000/REF.nucAvg, fW = (P.won + P.wof)*1000/REF.wind, fS = P.sol*1000/REF.solar, fF = (P.hyd + P.oth)*1000/REF.fixed, fD = S.rigid*1000/REF.cons;
   const windGW = g.won + g.wof, E = g.bat*PA.stockage_court.duree_h.v, eta = Math.sqrt(num('brt')/100 || .85);
   const pel = S.u.h2*1000/(8760*(num('elf')/100 || .5));
   let soc = E*0.5, h2Rem = S.u.h2*1000;
-  const r = {uns:0, hours:0, maxDef:0, th:0, im:0, curt:0, h2:0, elH:0, dem:0};
+  const r = {uns:0, hours:0, maxDef:0, th:0, im:0, curt:0, h2:0, elH:0, dem:0, dr:0};
   for(let t=0;t<n;t++){
-    const dem = Y.cons[t]*0.1*fD, sup = Math.min(g.nuc, Y.nuc[t]/1000*fN) + Math.min(windGW, Y.wind[t]/1000*fW) + Math.min(g.sol, Y.solar[t]/1000*fS) + Y.fixed[t]*0.1*fF;
+    const dem = Y.cons[t]*0.1*fD, sup = Math.min(g.nuc, S.nucYear ? Y.nuc[t]/1000*fN : NS[t < 8760 ? t : t - 24]/1000*fNa) + Math.min(windGW, Y.wind[t]/1000*fW) + Math.min(g.sol, Y.solar[t]/1000*fS) + Y.fixed[t]*0.1*fF;
     let net = sup - dem; r.dem += dem;
     if(net > 0){
       let c = Math.min(net, g.bat, (E - soc)/eta); if(c > 0){ soc += c*eta; net -= c; }
@@ -212,6 +218,7 @@ function sim(Y, S){
       r.curt += net;
     } else {
       let d = -net, o = Math.min(d, g.bat, soc*eta); if(o > 0){ soc -= o/eta; d -= o; }
+      const dr = Math.min(d, g.dr); d -= dr; r.dr += dr;
       const im = Math.min(d, g.imp); d -= im; r.im += im;
       if(d > r.maxDef) r.maxDef = d;
       const th = Math.min(d, g.the); d -= th; r.th += th;
@@ -236,7 +243,7 @@ function update(){ if(raf) return; raf = requestAnimationFrame(() => { raf = 0; 
 
 function compute(){
   outs();
-  const S = state(), ys = Object.keys(HR.years), R = ys.map(y => sim(HR.years[y], S)), I = indicators(S, R);
+  const S = state(); S.nucYear = $('nucYear').checked; const ys = Object.keys(HR.years), R = ys.map(y => sim(HR.years[y], S)), I = indicators(S, R);
   const worst = R.reduce((a,r) => r.hours > a.hours ? r : a, R[0]), thr = PA.seuils_verdict_heures;
   const cls = worst.hours <= thr.tient ? ['Tient l’année','ok'] : worst.hours <= thr.justesse ? ['Tient de justesse','mid'] : ['Ne tient pas','bad'];
   const prodNoTh = I.totalTWh - I.th, diff = prodNoTh - S.cons;
@@ -244,11 +251,18 @@ function compute(){
   const nucTxt = snap ? 'Parc actuel : rien à construire' : S.g.nuc < ex ? 'Ferme ' + nf(ex - S.g.nuc) + ' GW du parc existant' : (newN < 0.5 ? 'Aucun réacteur neuf' : nf(epr,0) + ' EPR2 neufs, un tous les ' + nf(15*12/epr,0) + ' mois sur 15 ans');
   const card = (t,v,s,c) => '<div class="card"><div class="t">' + t + '</div><div class="v ' + (c||'') + '">' + v + '</div><div class="s">' + s + '</div></div>';
   $('bar').innerHTML =
-    card('Test heure par heure', cls[0], 'Pire année : ' + nf(worst.hours) + ' h de déficit, ' + nf(worst.uns/1000,2) + ' TWh manquants', cls[1]) +
+    card('Test heure par heure', cls[0], 'Pire année : ' + nf(worst.hours) + ' h, ' + nf(worst.uns/1000,2) + ' TWh manquants. <span id="v1sub"></span>', cls[1]) +
     card('Bilan annuel', (diff >= 0 ? '+' : '−') + nf(Math.abs(diff)) + ' TWh', nf(prodNoTh) + ' produits (hors secours) pour ' + nf(S.cons) + ' consommés') +
     card('Émissions (cycle de vie)', nf(I.lo,1) + ' à ' + nf(I.hi,1) + ' Mt', nf(1000*I.lo/I.totalTWh) + ' à ' + nf(1000*I.hi/I.totalTWh) + ' g/kWh') +
     card('Terrain', nf(I.km2) + ' km²', 'Production d’électricité seulement') +
     card('Rythme à tenir jusqu’en 2050', snap ? 'Parc de ' + last : sg(dS) + ' GW/an de solaire', snap ? nucTxt : 'Record observé : ' + nf(rec.solRec,1) + '. Éolien : ' + sg(dW) + ' GW/an (record ' + nf(rec.windRec,1) + '). ' + nucTxt);
+  const worstOf = V => { const rr = ys.map(y => sim(HR.years[y], V)); return rr.reduce((a,r) => r.hours > a.hours ? r : a, rr[0]); };
+  const both = {...S, g:{...S.g, imp:Math.max(S.g.imp,28), dr:Math.max(S.g.dr,15)}};
+  const vars = [['Tel que réglé', worst], ['Avec 28 GW d’imports (hypothèse de RTE)', worstOf({...S, g:{...S.g, imp:Math.max(S.g.imp,28)}})],
+    ['Avec 15 GW de consommation effaçable', worstOf({...S, g:{...S.g, dr:Math.max(S.g.dr,15)}})], ['Avec les deux', worstOf(both)]];
+  if(!S.nucYear) vars.push(['Tel que réglé, avec les arrêts nucléaires observés (test de résistance)', worstOf({...S, nucYear:true})]);
+  $('sens').innerHTML = '<tr><th>Hypothèse</th><th>Pire année : heures de déficit</th><th>Énergie manquante</th></tr>' + vars.map(([l,r]) => '<tr><td>' + l + '</td><td>' + nf(r.hours) + ' h</td><td>' + nf(r.uns/1000,2) + ' TWh</td></tr>').join('');
+  $('v1sub').textContent = 'Avec imports et effacement de RTE : ' + nf(vars[3][1].hours) + ' h';
   drawCharts(S, I);
   $('ctot').textContent = 'Total : ' + nf(S.cons) + ' TWh (dont ' + nf(S.aut) + ' TWh d’agriculture, branche énergie et pertes de réseau, calculés)';
   $('ptot').textContent = 'Production : ' + nf(I.totalTWh) + ' TWh dont ' + nf(I.th) + ' TWh de secours en moyenne';
@@ -294,7 +308,7 @@ function setup(){
   h += '<tr><th colspan="3">Surface occupée</th></tr>' + Object.entries(PA.surface_ha_twh).map(([k,[v,s]]) => row('l_' + k, LNAMES[k], v, 'ha/TWh', s)).join('') +
     row('s_ground','Part du solaire installé au sol',PA.part_solaire_au_sol_pct.v,'%',PA.part_solaire_au_sol_pct.statut);
   $('hyp').innerHTML = h;
-  document.querySelectorAll('input[type=range],#hyp input,#hydroOn').forEach(e => e.addEventListener('input', update));
+  document.querySelectorAll('input[type=range],#hyp input,#hydroOn,#nucYear').forEach(e => e.addEventListener('input', update));
   $('windmode').querySelectorAll('button').forEach(b => b.onclick = () => { windMode = b.dataset.m; $('windmode').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); update(); });
   $('impRte').onclick = () => { $('g_imp').value = 28; snap = false; update(); };
   document.querySelectorAll('input[type=range]').forEach(e => e.addEventListener('input', () => { snap = false; document.querySelectorAll('#presets button').forEach(b => b.setAttribute('aria-pressed', false)); $('pnote').textContent = 'Scénario modifié par vos soins. Rechargez un scénario pour repartir de ses valeurs.'; }));
