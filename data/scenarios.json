@@ -589,5 +589,140 @@
    },
    "note": "Valeurs lues sur les histogrammes de RTE (pages 16 à 18), à ±5 TWh près, en mesurant la hauteur de chaque segment et en la rapportant au total publié (810, 682 et 919 TWh). Regroupements : logement et bureaux = résidentiel + tertiaire ; hydrogène, carburants de synthèse et captage = « hydrogène et dérivés » + « CCUS hors industrie ». Reste, non réglable : agriculture, autres usages de la branche énergie et pertes de réseau, environ 16 % des cinq usages."
   }
- }
+ },
+ "programmes": [
+  {
+   "id": "fnme_cgt",
+   "titre": "Programme progressiste de l’énergie pour la filière électricité (FNME-CGT, septembre 2020)",
+   "nature": "Programme d’orientations et de revendications. Il ne contient aucun scénario chiffré : ni consommation, ni puissance installée, ni production par filière. Les chiffres qu’on y trouve, surtout en notes de bas de page, portent sur les coûts, les prix, la précarité et l’industrie. Il ne peut donc pas devenir une colonne du tableau ni un scénario de départ dans « Moi, ministre ».",
+   "source": "FNME-CGT, Le Programme Progressiste de l’Énergie pour la filière électricité, septembre 2020 (document fourni, 22 pages)",
+   "positions": [
+    {
+     "levier": "Organisation du secteur",
+     "position": "Retour à des EPIC pour l’électricité et le gaz, fin des marchés (bourse, concurrence, marchés de capacité, d’effacement, de certificats d’économies d’énergie), nationalisation à terme à envisager.",
+     "page": "9, 11, 22"
+    },
+    {
+     "levier": "Mix de production",
+     "position": "L’État doit garantir un mix équilibré entre production pilotable et intermittente, sans en donner la proportion.",
+     "page": "11"
+    },
+    {
+     "levier": "Nucléaire",
+     "position": "Critique le démantèlement massif du parc prévu par la PPE de l’époque et demande d’examiner la prolongation, en sûreté, de certaines tranches. Rappelle que le parc a été construit entre 1970 et 1985.",
+     "page": "12 et note 31 (p. 16)"
+    },
+    {
+     "levier": "Nouveaux moyens pilotables",
+     "position": "Constate qu’aucun acteur n’en a construit depuis 2011, hors quelques cycles combinés au gaz décidés avant la loi NOME, et veut les financer en dehors de la logique de marché.",
+     "page": "8, 12"
+    },
+    {
+     "levier": "Stockage",
+     "position": "Déplore le manque de stockage de masse (STEP, power-to-gas, batteries) et propose de développer les STEP.",
+     "page": "8, 9, 18"
+    },
+    {
+     "levier": "Éolien et solaire",
+     "position": "Demande la suppression des subventions, jugeant ces filières matures, sans effet sur les émissions dans un parc déjà bas carbone, et responsables du vieillissement des centrales pilotables ; critique aussi le coût de l’éolien en mer.",
+     "page": "18 et note 32 (p. 16)"
+    },
+    {
+     "levier": "Effacement",
+     "position": "Y voit une stratégie qui prive du besoin au lieu d’y répondre et demande la fin des marchés d’effacement.",
+     "page": "5, 22"
+    },
+    {
+     "levier": "Consommation",
+     "position": "Priorité à l’efficacité et à la performance énergétiques (bâtiments, mobilité), avec un EPIC dédié ; aucun niveau de consommation n’est chiffré.",
+     "page": "6, 13, 14, 22"
+    },
+    {
+     "levier": "Tarifs et fiscalité",
+     "position": "Tarif unique fondé sur les coûts réels, TVA réduite, CSPE ramenée à son coût, interdiction des coupures pour impayés.",
+     "page": "15 à 18, 21, 22"
+    }
+   ],
+   "chiffres": [
+    {
+     "libelle": "Engagements contractuels de soutien aux renouvelables (contrats signés avant 2017, valeur 2018)",
+     "valeur": "121 Md€",
+     "page": "2, note 2",
+     "remarque": "Le document cite un rapport de la Cour des comptes de mars 2018."
+    },
+    {
+     "libelle": "Installations renouvelables à multiplier pour les objectifs 2035 de la PPE de l’époque",
+     "valeur": "× 4",
+     "page": "2, note 2",
+     "remarque": "Affirmation du document."
+    },
+    {
+     "libelle": "Quatre cycles combinés gaz récents",
+     "valeur": "413, 420, 435 et 408 MW",
+     "page": "8, note 15",
+     "remarque": "Mises en service entre 2010 et 2013."
+    },
+    {
+     "libelle": "Part de l’industrie dans le PIB",
+     "valeur": "25 % en 1970, 10 % en 2017",
+     "page": "8, note 17",
+     "remarque": ""
+    },
+    {
+     "libelle": "Emplois stables supprimés à EDF",
+     "valeur": "environ 5 000",
+     "page": "8, note 16",
+     "remarque": ""
+    },
+    {
+     "libelle": "Plafond annuel de l’ARENH",
+     "valeur": "100 TWh",
+     "page": "15, note 29",
+     "remarque": ""
+    },
+    {
+     "libelle": "Hausse du tarif réglementé depuis 2010",
+     "valeur": "plus de 30 % au-dessus de l’inflation",
+     "page": "5",
+     "remarque": ""
+    },
+    {
+     "libelle": "Prix français par rapport à la moyenne européenne",
+     "valeur": "20 % moins chers en moyenne (selon l’INSEE)",
+     "page": "5",
+     "remarque": ""
+    },
+    {
+     "libelle": "Ménages en précarité énergétique",
+     "valeur": "5,7 millions de ménages, soit environ 12 millions de personnes",
+     "page": "3, 20",
+     "remarque": ""
+    },
+    {
+     "libelle": "Gain annuel proposé pour un ménage type (4 770 kWh/an)",
+     "valeur": "65 € (CSPE) + 100 € (TVA à 5,5 %) = 165 € sur 960 € de dépenses",
+     "page": "16, 18, notes 35 et 38",
+     "remarque": ""
+    },
+    {
+     "libelle": "CSPE",
+     "valeur": "7,9 Md€ prélevés en 2018, pour un coût réel de 3 Md€",
+     "page": "16, note 34",
+     "remarque": ""
+    },
+    {
+     "libelle": "Prix du carbone",
+     "valeur": "55 €/t en 2019 ; valeur tutélaire de 250 €/t en 2030 et 775 €/t en 2050",
+     "page": "17, note 36",
+     "remarque": "Valeur tutélaire du rapport Quinet, citée par le document."
+    }
+   ],
+   "a_savoir": [
+    "Le document date de septembre 2020 : il précède la loi de 2023 sur le nucléaire, le Bilan prévisionnel de RTE de 2025 et l’actualisation des Futurs énergétiques de décembre 2026.",
+    "Ses affirmations sur l’éolien et le solaire sont celles du document ; elles sont discutées. Tous les mix de production de RTE (actualisation de décembre 2026) comportent des renouvelables, de 32 % de la production en 2050 pour le mix le plus nucléaire (N4) à 95 % pour M0.",
+    "Une position plus récente de la FNME-CGT, publiée dans un avis de novembre 2026, soutient le principe d’un programme industriel de relance du nucléaire (EPR2), avec des réserves sur son financement.",
+    "Pour en faire un scénario chiffré, il faudrait un document de la FNME-CGT donnant des puissances ou des productions pour 2035 ou 2050. Les « fiches thématiques » qui complètent ce programme, mentionnées en page 1, n’ont pas été fournies."
+   ]
+  }
+ ]
 }

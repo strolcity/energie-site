@@ -16,7 +16,7 @@
 body{margin:0;background:var(--paper);color:var(--ink);font:1.05rem/1.65 var(--serif)}
 main{max-width:68rem;margin:0 auto;padding:2rem 1.25rem 4rem}
 a{color:var(--nuc)}
-h1,h2,th,button,label{font-family:var(--sans)}
+h1,h2,h3,th,button,label{font-family:var(--sans)}
 h1{font-size:clamp(2rem,5.5vw,3.2rem);line-height:1.12;margin:.6rem 0;max-width:22ch}
 h2{font-size:1.4rem;margin:3rem 0 .5rem}
 p{max-width:64ch;margin:.8rem 0}
@@ -38,6 +38,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--wind);outline-o
 .note{color:var(--muted);font-size:.92rem}
 .warn{border-left:4px solid var(--solar);padding:.2rem 0 .2rem 1rem;margin:1.5rem 0}
 .err{background:#fbeceb;border:1px solid var(--warn);padding:1rem;border-radius:.4rem}
+details{margin:.8rem 0}summary{font:700 1rem var(--sans);cursor:pointer}ul{max-width:64ch}
 footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line);color:var(--muted);font-size:.92rem}
 </style>
 </head>
@@ -62,6 +63,10 @@ footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line);color:v
     <button type="button" data-m="sp" aria-pressed="false">Éolien : tout le périmètre des parcs</button>
   </div>
   <div class="warn"><p><strong>Comment lire les émissions et les surfaces.</strong> Émissions en cycle de vie (fabrication comprise), donc pas comparables aux 19,6 g/kWh d’éCO2mix qui ne comptent que les émissions directes. Pour le gaz, le gaz « renouvelable » des scénarios est compté une fois à zéro (borne basse) et une fois comme du gaz fossile (borne haute). Les surfaces ne concernent que la production d’électricité : ni réseau, ni installations en mer, ni biomasse cultivée, l’hydraulique existant n’est pas compté par défaut, et tout le solaire est supposé au sol tant que vous ne changez pas sa part (les toitures comptent pour zéro).</p></div>
+
+  <h2>Programmes d’orientation sans scénario chiffré</h2>
+  <p>Certaines organisations publient des orientations sans chiffrer de mix. On ne les met pas dans le tableau, pour ne pas inventer de chiffres à leur place, mais leurs positions et les chiffres qu’elles citent sont résumés ici.</p>
+  <div id="progs"></div>
 
   <h2>Les hypothèses (modifiables)</h2>
   <p>Les facteurs de charge sont mesurés par RTE (moyenne 2012-2025), sauf l’éolien en mer, pour lequel on reprend la projection de RTE (environ 41 %). Les émissions et les surfaces viennent de publications ; les valeurs marquées « à vérifier » sont à contrôler avant de les citer.</p>
@@ -188,6 +193,16 @@ function drawTrajectories(){
       plugins:{legend:{position:'bottom'}, tooltip:{callbacks:{label:c => c.dataset.label + ' ' + c.parsed.x + ' : ' + nf(c.parsed.y) + ' TWh'}}}}});
 }
 
+function renderProgs(){
+  const row = cells => '<tr>' + cells.map(c => '<td>' + c + '</td>').join('') + '</tr>';
+  $('progs').innerHTML = (D.programmes || []).map(p =>
+    '<div class="panel"><h3 style="margin:0 0 .4rem;font-size:1.1rem">' + p.titre + '</h3><p>' + p.nature + '</p>' +
+    '<details open><summary>Positions, levier par levier</summary><table><tr><th>Levier</th><th>Position du document</th><th>Page</th></tr>' + p.positions.map(r => row([r.levier, r.position, r.page])).join('') + '</table></details>' +
+    '<details><summary>Chiffres cités (surtout en notes de bas de page)</summary><table><tr><th>Quoi</th><th>Valeur</th><th>Page</th></tr>' + p.chiffres.map(r => row([r.libelle + (r.remarque ? '<span class="tg">' + r.remarque + '</span>' : ''), r.valeur, r.page])).join('') + '</table></details>' +
+    '<details><summary>À savoir avant de s’en servir</summary><ul>' + p.a_savoir.map(x => '<li>' + x + '</li>').join('') + '</ul></details>' +
+    '<p class="note">Source : ' + p.source + '</p></div>').join('');
+}
+
 function setupParams(){
   const sc = F.synthese;
   const defs = {cf_nuc:sc.nucleaire.fc_moyen*100, cf_won:sc.eolien.fc_moyen*100, cf_hyd:sc.hydraulique.fc_moyen*100};
@@ -207,7 +222,7 @@ function setupParams(){
     rs.forEach((r,i) => { if(!r.ok) throw new Error(urls[i] + ' : HTTP ' + r.status); });
     [D,F,P] = await Promise.all(rs.map(r => r.json()));
     if(!D.rte2026) throw new Error('data/scenarios.json est l’ancienne version (sans l’actualisation RTE de décembre 2026). Remplacez-le par la nouvelle, puis rechargez la page avec Ctrl+F5.');
-    setupParams(); drawTrajectories(); render();
+    setupParams(); drawTrajectories(); render(); renderProgs();
     $('foot').innerHTML = '<p><strong>Sources.</strong> RTE, production annuelle et parc installé, via ODRÉ (Licence Ouverte 2.0). ' + D.rte2026.source + '. ' + D.negawatt.source + '. ' + D.pcf.source + '. Surfaces : Lovering et al., PLOS ONE 17(7), 2022. Émissions : GIEC, 5ᵉ rapport (valeurs à vérifier).</p><p>Réacteurs du plan PCF : ' + D.pcf.reacteurs + '.</p><p><strong>À savoir sur RTE.</strong> ' + D.rte2026.hypothese_production + ' ' + D.rte2026.notes.join(' ') + '</p>';
   }catch(e){
     $('error').innerHTML = '<p class="err"><strong>Impossible de charger les données.</strong> ' + e.message + '<br>En local, ouvrez la page via un serveur (<code>python -m http.server 8000</code>).</p>';
