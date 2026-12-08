@@ -1,0 +1,130 @@
+=== FEUILLES ===
+[P1-12] 43x10 | Contribution des industries de l'énergie1 au PIB et à l'emploi intérieur | En % de la valeur ajoutée brute à prix courants et de l'emploi intérieur en équivalent temps plein | 0 tableau(x) de séries
+[P1-13] 183x18 | Cours mensuels du pétrole et du gaz sur les marchés | En $ et € courants | 0 tableau(x) de séries
+[P1-14] 183x13 | Prix moyen mensuel sur le marché European Power Exchange (Epex) Spot France | En € par MWh | 0 tableau(x) de séries
+[P1-15] 31x13 | PRIX HORS TVA DES ÉNERGIES POUR LES ENTREPRISES POUR 1 MWh PCI* | En euros courants | 0 tableau(x) de séries
+[P1-16] 23x10 | PRIX HORS TVA DE L’ÉLECTRICITÉ POUR LES ENTREPRISES DANS L’UNION EUROPÉENNE EN 2025 | En euros par MWh | 0 tableau(x) de séries
+[P1-17] 23x10 | PRIX HORS TVA DU GAZ NATUREL POUR LES ENTREPRISES DANS L’UNION EUROPÉENNE EN 2025 | En euros par MWh PCS* | 0 tableau(x) de séries
+[P1-18] 39x12 | PRIX TTC DES ÉNERGIES À USAGE DOMESTIQUE POUR 1 MWh PCI* | En euros courants | 0 tableau(x) de séries
+[P1-19] 23x10 | PRIX TTC DE L’ÉLECTRICITÉ À USAGE DOMESTIQUE DANS L’UNION EUROPÉENNE EN 2025 | En euros par MWh | 0 tableau(x) de séries
+[P1-20] 23x10 | PRIX TTC DU GAZ NATUREL À USAGE DOMESTIQUE DANS L’UNION EUROPÉENNE EN 2025 | En €/MWh PCS | 0 tableau(x) de séries
+[P1-21] 11x57 | Évolution du prix TTC des carburants | En euros courants par litre | 1 tableau(x) de séries
+[P1-22] 13x5 | Évolution du prix de l’énergie dans chaque secteur | Résidentiel | 0 tableau(x) de séries
+[P1-23] 38x57 | Facture Énergétique par type d'Énergie | Pétrole brut | 1 tableau(x) de séries
+[P1-24] 30x15 | Dépense nationale en énergie | Dépense nationale en énergie en Md€ 2023 | 1 tableau(x) de séries
+[P1-25] 20x9 | Dépense d'énergie finale par secteur | Décomposition de la dépense par énergie finale et par secteur en 2024 | 0 tableau(x) de séries
+[P1-26] 13x13 | Décomposition sectorielle de la dépense par énergie finale | Décomposition de la dépense par énergie finale en 2023 | 0 tableau(x) de séries
+[P1-27] 34x57 | Dépenses d’énergie des ménages et part dans leur budget | En milliards d'euros 2024 | 1 tableau(x) de séries
+[P1-28] 30x16 | Décomposition de la dépense moyenne des ménages en énergie pour le logement | En euros constants 2024 | 1 tableau(x) de séries
+[P1-29] 32x15 | Décomposition de la dépense moyenne des ménages en carburants | En euros constants 2024 | 1 tableau(x) de séries
+[p1-30] 37x25 | Investissements publics de R&D selon le domaine d'application | Total : 2,2 Md d'euros en 2024 | 1 tableau(x) de séries
+[P2-32] 41x57 | Production primaire d'énergie | Énergies renouvelables thermiques et déchets | 1 tableau(x) de séries
+[P2-33] 47x3 | Répartition de la consommation d’énergie primaire par énergie | En % (données non corrigées des variations climatiques) | 0 tableau(x) de séries
+[P2-34] 36x37 | Consommation d'énergie primaire par énergie | TOTAL : 2 601 TWh en 2025 (donnée corrigée des variations climatiques) | 1 tableau(x) de séries
+[P2-35] 40x37 | Consommation d'énergie primaire par usage | TOTAL : 2 601TWh en 2025 (donnée corrigée des variations climatiques) | 1 tableau(x) de séries
+[P2-37] 25x66 | Taux d’indépendance énergétique, production et consommation primaires | 1 tableau(x) de séries
+[P2-38] 49x37 | Consommation finale à usage énergétique par énergie | 1 tableau(x) de séries
+[P2-39] 39x3 | Consommation finale à usage énergétique provenant de sources fossiles | 0 tableau(x) de séries
+[P2-40] 46x37 | Consommation finale énergétique par secteur | Résidentiel | 1 tableau(x) de séries
+[P2-41] 18x37 | Industrie, y compris construction : 274 TWh en 2025 | En TWh(données corrigées des variations climatiques) | 1 tableau(x) de séries
+[P2-42] 37x37 | Transports : 513 TWh en 2025 | 1 tableau(x) de séries
+[P2-43] 37x38 | Résidentiel : 460 TWh en 2024 (donnée corrigé des variations climatiques) | 1 tableau(x) de séries
+[P2-44] 35x37 | Tertiaire : 237 TWh en 2024 (donnée corrigée des variations climatiques) | En TWh (données corrigées des variations climatiques) | 1 tableau(x) de séries
+[P2-45] 31x23 | AGRICULTURE-PÊCHE : 56 TWh en 2025 | Électricité | 1 tableau(x) de séries
+[P2-46] 10x37 | Intensité énergétique | En indice base 100 en 1990 (données corrigées des variations climatiques) | 1 tableau(x) de séries
+[P2-47] 14x37 | Évolution des intensités énergétiques finales par secteur | En indice base 100 en 2000 (données corrigées des variations climatiques) | 1 tableau(x) de séries
+[p2-48] 38x9 | Le parc de logements par classe de consommation énergétique au 1er janvier 2025 | En pourcentage de l’ensemble du parc de résidences principales | 0 tableau(x) de séries
+[P2-49] 36x37 | Émissions de GES liées à la combustion d'énergie | En MtCO2 éq | 1 tableau(x) de séries
+[P2-50] 30x4 | Baisses de consommation attendues et réalisées dans la PPE (données corrigées des variations climatiques) | 0 tableau(x) de séries
+[P2-51] 14x54 | Consommation mondiale d'énergie primaire par énergie | Source : calculs SDES, d'après les données de l'AIE | 1 tableau(x) de séries
+[P2-52] 32x6 | Indicateurs d'intensité énergétique en 2023 | Consommation primaire d'énergie/PIB | 0 tableau(x) de séries
+[P2-53] 14x35 | Production d'électricité et de chaleur par source | Source : calculs SDES, d'après les données de l'AIE | 1 tableau(x) de séries
+[P2-54-55] 24x15 | Consommation finale d'énergie par continent | * Y compris soutes internationales. | 1 tableau(x) de séries
+[P3-57] 32x65 | IMPORTATIONS DE PÉTROLE BRUT* PAR ORIGINE | TOTAL : 46,9 Mtep en 2025, soit 546 TWh** | 1 tableau(x) de séries
+[P3-58] 30x73 | PRODUCTION PRIMAIRE DE PÉTROLE | TOTAL : 0,9 Mtep en 2025, soit 10,0 TWh** | 1 tableau(x) de séries
+[P3-59] 28x23 | IMPORTATIONS ET EXPORTATIONS DE PRODUITS PÉTROLIERS RAFFINÉS, PRODUCTION NETTE DE PRODUITS FINIS DES RAFFINERIES* | 1 tableau(x) de séries
+[P3-60] 40x37 | Consommation de produits raffinés* par secteur | En Mtep (données corrigées des variations climatiques) | 1 tableau(x) de séries
+[P3-61] 45x37 | Consommation de produits pétroliers raffinés* par type de produit | En Mtep (données corrigées des variations climatiques) | 1 tableau(x) de séries
+[P3-62] 41x57 | ÉVOLUTION DE LA CONSOMMATION DE CARBURANTS ROUTIERS (BIOCARBURANTS INCLUS) | Total : 40,0 Mtep en 2023, soit 465 TWh | 1 tableau(x) de séries
+[P3-63] 41x54 |  | 1 tableau(x) de séries
+[P3-64] 29x57 | PRODUCTION NATIONALE COMMERCIALISÉE DE GAZ NATUREL ET BIOMÉTHANE | TOTAL : 12 TWh PCS en 2025 | 1 tableau(x) de séries
+[P3-65] 37x1 | RÉSEAUX DE TRANSPORT, DE STOCKAGE ET COMPRESSION DE GAZ NATUREL | Situation au 31 décembre 2025 | 0 tableau(x) de séries
+[P3-66] 35x1 | LES CENTRALES À GAZ EN FRANCE | Situation au 31 décembre 2025 | 0 tableau(x) de séries
+[P3-67] 48x37 | Consommation totale (hors pertes) de gaz naturel par secteur | Bilan en TWh PCS, données CVC | 1 tableau(x) de séries
+[P3-68] 47x51 | Importations de charbon1 par pays d'origine et production primaire française | TOTAL : 5 Mt en 2025, soit 42 TWh* | 1 tableau(x) de séries
+[P3-69] 31x1 | LES CENTRALES THERMIQUES AU CHARBON EN FRANCE* | Situation au 31 décembre 2025 | 0 tableau(x) de séries
+[P3-70] 43x37 | CONSOMMATION PRIMAIRE DE CHARBON PAR SECTEUR | Consommation nette filière fonte | 1 tableau(x) de séries
+[p3-71] 39x58 | Hydraulique 2 | Photovoltaïque | 1 tableau(x) de séries
+[p3_72] 23x8 | PRODUCTION THERMIQUE NETTE PAR TYPE DE COMBUSTIBLE | Total : 36 TWh en 2025* | 0 tableau(x) de séries
+[P3-73] 43x1 | LES SITES NUCLÉAIRES EN FRANCE | Situation au 31 décembre 2025 | 0 tableau(x) de séries
+[P3-74] 29x1 | SOLDE EXTÉRIEUR DES ÉCHANGES PHYSIQUES D'ÉLECTRICITÉ | TOTAL : + 94 TWh en 2025 | 0 tableau(x) de séries
+[P3-75] 38x37 | Consommation finale d'électricité par secteur Total : 411 TWh en 2025 (donnée corrigée des variations climatiques) | En TWh (données corrigées des variations climatiques) | 1 tableau(x) de séries
+[P3-76] 24x16 | PRODUCTION PRIMAIRE D'ÉNERGIES RENOUVELABLES PAR FILIÈRE | Production primaire d'énergies renouvelables par filière en 2025 * | 0 tableau(x) de séries
+[P3-77] 71x23 | ÉVOLUTION DE LA PRODUCTION PRIMAIRE D'ÉNERGIES RENOUVELABLES PAR FILIÈRE | 0 tableau(x) de séries
+[P3-78] 44x16 | CONSOMMATION D’ÉNERGIE ISSUE DE SOURCES RENOUVELABLES ET DE LA VALORISATION DES DÉCHETS PAR FILIERE | TOTAL : 451 TWh en 20251 (donnée corrigée des variations climatiques) | 1 tableau(x) de séries
+[P3-79] 53x55 | CONSOMMATION D’ÉNERGIE ISSUE DE SOURCES RENOUVELABLES ET DE LA VALORISATION DE DÉCHETS | TOTAL : 451 TWh en 2025 (donnée corrigée des variations climatiques) | 1 tableau(x) de séries
+[P3-80] 28x27 | Énergies renouvelables | Part des énergies renouvelables dans la consommation finale brute d’énergie et objectif 2030 (Calcul au sens de la directive (UE) 2023/2414) | 1 tableau(x) de séries
+[P3-81] 28x13 | Répartition par source d’énergie de la consommation d’énergie pour la production de chaleur des réseaux de chaleur | 0 tableau(x) de séries
+[P3-82] 37x19 | Consommation d'énergie pour la production de chaleur par source d'énergie dans les réseaux de chaleur | En TWh (données non corrigées des variations climatiques) | 1 tableau(x) de séries
+[P3-83] 53x27 | Consommation totale de chaleur commercialisée par les réseaux de chaleur et les installations de cogénération | En TWh (données corrigées des variations climatiques) | 1 tableau(x) de séries
+[P3-85] 43x10 | Ressources et emplois d’hydrogène pur en 2024 | 0 tableau(x) de séries
+[p4-2] 32x11 | Bilan énergétique physique 2025 (données provisoires) | Données réelles | 0 tableau(x) de séries
+[p4-3] 32x10 | Bilan énergétique monétaire 2024 | Données réelles | 0 tableau(x) de séries
+[Feuil1] 0x0 |  | 0 tableau(x) de séries
+
+=== CANDIDATS : CONSOMMATION D'ÉLECTRICITÉ PAR SECTEUR (1) ===
+  feuille [P3-75] Consommation finale d'électricité par secteur Total : 411 TWh en 2025 (donnée corrigée des variations climatiques) | En TWh (données corrigées des variations climatiques)
+  années 1990-2025 (36 colonnes), 5 séries
+    - Industrie                                                              114.8164618 ... 100.246319777592
+    - Transports                                                                  7.473 ... 14.150221827
+    - Résidentiel                                                            98.29907079 ... 157.341455233704
+    - Tertiaire                                                              81.41390361 ... 131.149396670929
+    - Agriculture                                                                 2.106 ... 7.656328145
+
+=== CANDIDATS : PRODUCTION D'ÉLECTRICITÉ PAR FILIÈRE (5) ===
+  feuille [P2-32] Production primaire d'énergie | Énergies renouvelables thermiques et déchets
+  années 1970-2025 (56 colonnes), 7 séries
+    - Énergies renouvelables thermiques et déchets                           109.2746744186046 ... 268.72889780055
+    - Hydraulique* (hors pompages), éolien et photovoltaïque                 57.16799769 ... 142.189369524
+    - Pétrole                                                                34.46079485 ... 9.966045891
+    - Gaz naturel                                                            67.65250084 ... 0.19401449225
+    - Charbon                                                                297.07513832 ... 0.0
+    - Nucléaire                                                              17.30605639 ... 1181.97080064545
+    - Total                                                                  582.9371625086046 ... 1603.0491283532501
+  feuille [P2-34] Consommation d'énergie primaire par énergie | TOTAL : 2 601 TWh en 2025 (donnée corrigée des variations climatiques)
+  années 1990-2025 (36 colonnes), 6 séries
+    - Hydraulique, éolien et photovoltaïque                                  54.41872318872 ... 142.189369524
+    - Autres EnR* et déchets                                                 132.0254500716 ... 308.359795265075
+    - Charbon                                                                233.9274150545 ... 46.1609840158971
+    - Pétrole                                                                992.3456839141 ... 679.761385629195
+    - Gaz naturel                                                            307.8796278944 ... 328.135034917395
+    - Nucléaire                                                              907.1416896064 ... 1096.24493297771
+  feuille [P2-51] Consommation mondiale d'énergie primaire par énergie | Source : calculs SDES, d'après les données de l'AIE
+  années 1971-2023 (11 colonnes), 8 séries
+    - Produits pétroliers                                                    28341.81020075 ... 53225.60391939
+    - Charbon                                                                16714.20838816 ... 48874.35257929
+    - Gaz naturel                                                            10384.85425131 ... 40040.58290319
+    - Biomasse et déchets                                                    6619.10905079 ... 15559.54993588
+    - Nucléaire                                                              336.62727968 ... 8310.90055334
+    - Autres (géothermie, solaire, éolien, …)                                50.63650828 ... 5759.57392045
+    - Hydraulique                                                            1204.99101051 ... 4252.33453828
+    - Total                                                                  63652.23668948 ... 176022.89833819
+  feuille [P2-53] Production d'électricité et de chaleur par source | Source : calculs SDES, d'après les données de l'AIE
+  années 1990-2023 (7 colonnes), 8 séries
+    - Charbon                                                                5779.32298455556 ... 13355.0661766667
+    - Gaz naturel                                                            3994.04154438889 ... 8430.01276866667
+    - Hydraulique                                                            2143.079797 ... 4252.334536
+    - Solaire, éolien, géothermie, autres                                    91.7430105555556 ... 4395.45891994444
+    - Nucléaire                                                              2024.99753633333 ... 2746.89308677778
+    - Biomasse et déchets                                                    203.183621166667 ... 1106.67836911111
+    - Produits pétroliers                                                    2032.57395372222 ... 938.535672111111
+    - Total                                                                  16268.9424477222 ... 35224.9795292778
+  feuille [p3-71] Hydraulique 2 | Photovoltaïque
+  années 1970-2025 (12 colonnes), 7 séries
+    - Hydraulique 2                                                              56.491 ... 66.49023263
+    - Éolien                                                                        0.0 ... 49.365072538
+    - Photovoltaïque                                                                0.0 ... 33.007953
+    - Nucléaire                                                                   5.429 ... 373.027176928
+    - Thermique classique 1                                                      79.237 ... 36.290962402
+    - Autres sources                                                                0.0 ... 0.9685418109999999
+    - Total                                                                  141.15699999999998 ... 559.149939309

@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consommation et production d’électricité depuis 1990</title>
+<meta name="description" content="Les séries longues du SDES et de RTE : consommation par secteur, crise de 2008, écart de l’industrie, production par filière, solaire et gaz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Literata:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--paper:#f5f7f6;--ink:#16231f;--muted:#56655f;--line:#d5ddd9;--panel:#fff;--bad:#b5483a;--wind:#14899a;
+--sans:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;--serif:"Literata",Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1.05rem/1.65 var(--serif)}
+main{max-width:64rem;margin:0 auto;padding:2rem 1.25rem 4rem}
+a{color:#3a4fb5}
+h1,h2,th,button,label,select{font-family:var(--sans)}
+h1{font-size:clamp(2rem,5.5vw,3.1rem);line-height:1.12;margin:.6rem 0;max-width:24ch}
+h2{font-size:1.4rem;margin:3rem 0 .5rem}
+p{max-width:64ch;margin:.8rem 0}
+.lead{color:var(--muted);font-size:1.1rem}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:.5rem;padding:1rem}
+.chart{height:22rem}
+.btns{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}
+.btns button{font:500 .88rem var(--sans);padding:.4rem .7rem;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:.35rem;cursor:pointer}
+.btns button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+select{font:1rem var(--sans);padding:.35rem .5rem;border:1px solid var(--line);border-radius:.35rem;background:#fff;color:var(--ink)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--wind);outline-offset:2px}
+.take{border-left:4px solid #d98e04;padding-left:1rem;margin-top:1rem}
+table{border-collapse:collapse;width:100%;font-size:.93rem;margin-top:.8rem}
+th,td{text-align:left;padding:.5rem .4rem;border-bottom:1px solid var(--line)}
+.note{color:var(--muted);font-size:.92rem}
+.err{background:#fbeceb;border:1px solid var(--bad);padding:1rem;border-radius:.4rem}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line);color:var(--muted);font-size:.92rem}
+</style>
+</head>
+<body>
+<main>
+  <a href="index.html">← Retour à l’accueil</a>
+  <h1>Consommation et production d’électricité depuis 1990</h1>
+  <p class="lead">Les séries longues du SDES (ministère de la Transition écologique) et de RTE. On y cherche la crise de 2008 : a-t-on retrouvé le niveau d’avant ?</p>
+
+  <h2>Qui consomme l’électricité ?</h2>
+  <div class="panel chart"><canvas id="c1" role="img" aria-label="Consommation finale d’électricité par secteur depuis 1990"></canvas></div>
+  <p class="note" id="n1"></p>
+
+  <h2>Un secteur, une année de référence</h2>
+  <p>Choisissez un secteur et l’année à laquelle comparer. Par défaut, c’est le dernier sommet d’avant la crise.</p>
+  <div class="btns" id="sect" role="group" aria-label="Secteur"></div>
+  <label>Année de référence <select id="ref"></select></label>
+  <div class="panel chart" style="margin-top:.8rem"><canvas id="c2" role="img" aria-label="Consommation du secteur choisi et année de référence"></canvas></div>
+  <p class="take" id="t2"></p>
+
+  <h2>Production d’électricité par filière</h2>
+  <div class="panel chart"><canvas id="c3" role="img" aria-label="Production d’électricité par filière"></canvas></div>
+  <p class="note" id="n3"></p>
+
+  <h2>Solaire et gaz : le test du « ×4 / ×2 »</h2>
+  <p>Choisissez deux années : la page calcule de combien chaque filière a été multipliée. Les données RTE détaillées par filière commencent en 2012 ; celles d’Ember remontent à 2000 (une fois téléchargées, voir le pied de page).</p>
+  <div class="btns" id="srcsel" role="group" aria-label="Source"></div>
+  <p><label>De <select id="y0"></select></label> <label>à <select id="y1"></select></label></p>
+  <div class="panel chart"><canvas id="c4" role="img" aria-label="Évolution des filières, base 100 l’année de départ"></canvas></div>
+  <table id="t4"></table>
+  <p class="take" id="x4"></p>
+
+  <div id="error"></div>
+  <footer><p><strong>Sources.</strong> SDES, Chiffres clés de l’énergie, édition 2026 (fichier de données associé) : consommation corrigée des variations climatiques (périmètre et définitions à vérifier dans les notes du fichier) ; RTE, production annuelle par filière via ODRÉ (Licence Ouverte 2.0) ; Ember, Yearly Electricity Data (CC BY 4.0), pour les années 2000 à 2011.</p>
+  <p><strong>Limites.</strong> Une série corrigée du climat gomme les hivers froids ou doux, mais pas les éventuels changements de définition d’une édition à l’autre. La consommation d’électricité d’un secteur n’est pas son activité : efficacité, nature des productions, délocalisations et électrification jouent aussi. La comparaison avec une année de référence dépend du choix de cette année.</p></footer>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const nf = (n,d=0) => Number(n).toLocaleString('fr-FR',{maximumFractionDigits:d});
+Chart.defaults.font.family = '"Archivo",system-ui,sans-serif';
+Chart.defaults.animation = false;
+const SC = {'Industrie':'#dd005a','Résidentiel':'#00a6dd','Tertiaire':'#a1c629','Transports':'#f7a94c','Agriculture':'#4d903e'};
+const PC = {'Nucléaire':'#f8c848','Hydraulique':'#6098c8','Éolien':'#70b0b0','Photovoltaïque':'#f09848','Thermique classique':'#8a6d5a','Autres sources':'#80c080'};
+let Dd, R, years, S, charts = {}, sect, total, GS = {}, src = 'rte';
+
+const crisis = {id:'crisis', afterDatasetsDraw(ch){
+  const i = ch.data.labels.indexOf(2008); if(i < 0) return;
+  const {ctx, chartArea:{top,bottom}, scales:{x}} = ch, px = x.getPixelForValue(i);
+  ctx.save(); ctx.setLineDash([5,4]); ctx.strokeStyle = '#b5483a'; ctx.beginPath(); ctx.moveTo(px,top); ctx.lineTo(px,bottom); ctx.stroke();
+  ctx.setLineDash([]); ctx.fillStyle = '#b5483a'; ctx.font = '12px Archivo, sans-serif'; ctx.fillText('crise de 2008', px + 5, top + 12); ctx.restore(); }};
+
+function mk(id, cfg){ if(charts[id]) charts[id].destroy(); charts[id] = new Chart(id, cfg); }
+const val = (k,y) => S[k][years.indexOf(y)];
+
+function drawConso(){
+  const ds = Object.keys(S).map(k => ({label:k, data:S[k], backgroundColor:SC[k] || '#9aa5a0', stack:'s', order:2}));
+  ds.push({type:'line', label:'Total', data:total, borderColor:'#16231f', backgroundColor:'#16231f', borderWidth:2.5, pointRadius:0, order:1});
+  mk('c1', {type:'bar', data:{labels:years, datasets:ds}, plugins:[crisis], options:{maintainAspectRatio:false, scales:{x:{stacked:true, ticks:{maxTicksLimit:12}}, y:{stacked:true, title:{display:true,text:'TWh'}}},
+    plugins:{legend:{position:'bottom'}, tooltip:{callbacks:{label:c => c.dataset.label + ' : ' + nf(c.parsed.y,1) + ' TWh'}}}}});
+  const i08 = years.indexOf(2008), i09 = years.indexOf(2009), iL = years.length - 1;
+  $('n1').textContent = 'Total : ' + nf(total[i08]) + ' TWh en 2008, ' + nf(total[i09]) + ' en 2009, ' + nf(total[iL]) + ' en ' + years[iL] + '. Données corrigées des variations climatiques.';
+}
+
+function peakBefore(k){ let best = null; years.forEach((y,i) => { if(y <= 2008 && S[k][i] != null && (best === null || S[k][i] >= S[k][years.indexOf(best)])) best = y; }); return best; }
+
+function drawSector(){
+  const k = sect, y0 = +$('ref').value, i0 = years.indexOf(y0), v = S[k], iL = years.length - 1, ref = v[i0];
+  // tendance linéaire 1990 -> année de référence, prolongée
+  const pts = years.map((y,i) => [y, v[i]]).filter(([y,x]) => y <= y0 && x != null), n = pts.length;
+  let trend = null;
+  if(n >= 5){ const mx = pts.reduce((a,p) => a + p[0], 0)/n, my = pts.reduce((a,p) => a + p[1], 0)/n;
+    const b = pts.reduce((a,p) => a + (p[0]-mx)*(p[1]-my), 0) / pts.reduce((a,p) => a + (p[0]-mx)**2, 0), a0 = my - b*mx;
+    trend = years.map(y => y >= y0 ? a0 + b*y : null); }
+  const ds = [{label:k, data:v, borderColor:SC[k] || '#16231f', backgroundColor:SC[k] || '#16231f', borderWidth:3, pointRadius:2},
+    {label:'Niveau de ' + y0, data:years.map(() => ref), borderColor:'#16231f', borderDash:[6,4], borderWidth:1.5, pointRadius:0}];
+  if(trend) ds.push({label:'Tendance d’avant ' + y0 + ' prolongée', data:trend, borderColor:'#80868b', borderDash:[2,3], borderWidth:2, pointRadius:0});
+  mk('c2', {type:'line', data:{labels:years, datasets:ds}, plugins:[crisis], options:{maintainAspectRatio:false, scales:{x:{ticks:{maxTicksLimit:12}}, y:{title:{display:true,text:'TWh'}}},
+    plugins:{legend:{position:'bottom'}, tooltip:{callbacks:{label:c => c.dataset.label + ' : ' + nf(c.parsed.y,1) + ' TWh'}}}}});
+  const last = v[iL], d = last - ref;
+  let back = null; for(let i = i0 + 1; i <= iL; i++) if(v[i] != null && v[i] >= ref){ back = years[i]; break; }
+  let low = null; for(let i = i0 + 1; i <= iL; i++) if(v[i] != null && (low === null || v[i] < v[low])) low = i;
+  $('t2').innerHTML = '<strong>' + k + ' :</strong> ' + nf(ref,1) + ' TWh en ' + y0 + ', ' + nf(last,1) + ' TWh en ' + years[iL] + ', soit ' + (d >= 0 ? '+' : '−') + nf(Math.abs(d),1) + ' TWh (' + (d >= 0 ? '+' : '−') + nf(Math.abs(100*d/ref),1) + ' %). ' +
+    (back ? 'Le niveau de ' + y0 + ' est retrouvé dès ' + back + '.' : 'Le niveau de ' + y0 + ' n’est jamais retrouvé jusqu’en ' + years[iL] + '.') +
+    ' Point bas depuis : ' + years[low] + ' (' + nf(v[low],1) + ' TWh).' +
+    (trend ? ' Si la tendance d’avant ' + y0 + ' s’était poursuivie, ' + k.toLowerCase() + ' serait à ' + nf(trend[iL]) + ' TWh en ' + years[iL] + ' : c’est une hypothèse, pas une mesure.' : '');
+}
+
+function setSector(k){
+  sect = k; document.querySelectorAll('#sect button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k));
+  $('ref').value = peakBefore(k) || years[0]; drawSector();
+}
+
+function drawProd(){
+  const P = Dd.production_sdes, ys = P.annees, keys = Object.keys(P.series).filter(k => !/^total/i.test(k));
+  mk('c3', {type:'bar', data:{labels:ys, datasets:keys.map(k => ({label:k, data:P.series[k], backgroundColor:PC[k] || '#9aa5a0', stack:'p'}))},
+    options:{maintainAspectRatio:false, scales:{x:{stacked:true}, y:{stacked:true, title:{display:true,text:'TWh'}}}, plugins:{legend:{position:'bottom'}, tooltip:{callbacks:{label:c => c.dataset.label + ' : ' + nf(c.parsed.y,1) + ' TWh'}}}}});
+  const cons = ys.every((y,i) => i === 0 || y - ys[i-1] === 1);
+  $('n3').textContent = cons ? P.note : P.note + ' Les années affichées ne sont pas toutes consécutives : ' + ys.join(', ') + '.';
+}
+
+function drawTest(){
+  const G = GS[src], ys = G.years, a = +$('y0').value, b = +$('y1').value, at = (k,y) => G.series[k][ys.indexOf(y)];
+  const F = [['Nucléaire','#f8c848'],['Hydraulique','#6098c8'],['Éolien','#70b0b0'],['Solaire','#f09848'],['Gaz','#8a6d5a']].filter(([k]) => G.series[k]);
+  mk('c4', {type:'line', data:{labels:ys, datasets:F.map(([k,c]) => ({label:k, data:G.series[k].map(v => at(k,a) > 0.05 && v != null ? 100*v/at(k,a) : null), borderColor:c, backgroundColor:c, borderWidth:k === 'Solaire' || k === 'Gaz' ? 3.5 : 2, pointRadius:2}))},
+    options:{maintainAspectRatio:false, scales:{y:{title:{display:true,text:'Indice, base 100 en ' + a}}}, plugins:{legend:{position:'bottom'}}}});
+  const mult = k => at(k,a) > 0.05 ? at(k,b)/at(k,a) : null;
+  $('t4').innerHTML = '<tr><th>Filière</th><th>' + a + '</th><th>' + b + '</th><th>Multiplicateur</th></tr>' +
+    F.map(([k]) => '<tr><td>' + k + '</td><td>' + nf(at(k,a),1) + ' TWh</td><td>' + nf(at(k,b),1) + ' TWh</td><td>' + (mult(k) === null ? 'non calculable (base trop faible)' : '× ' + nf(mult(k),2)) + '</td></tr>').join('');
+  const sol = mult('Solaire'), gaz = mult('Gaz');
+  $('x4').innerHTML = 'Source : ' + G.label + '. ' + (sol !== null && gaz !== null ? 'Entre ' + a + ' et ' + b + ', le solaire est multiplié par ' + nf(sol,1) + ' et le gaz par ' + nf(gaz,1) + '. ' : 'Choisissez une année de départ où le solaire est déjà notable. ') +
+    'Une corrélation ne prouve pas une cause : le gaz dépend aussi du nucléaire disponible et des exportations. Regardez 2022, année de très faible production nucléaire, puis 2025.';
+}
+
+function setSrc(k, keep){
+  src = k; document.querySelectorAll('#srcsel button').forEach(x => x.setAttribute('aria-pressed', x.dataset.k === k));
+  const ys = GS[k].years, y0 = keep ? +$('y0').value : null;
+  ['y0','y1'].forEach(id => $(id).innerHTML = ys.map(y => '<option>' + y + '</option>').join(''));
+  $('y0').value = ys.includes(2012) ? 2012 : ys[0]; $('y1').value = ys.includes(2022) ? 2022 : ys[ys.length-1]; drawTest();
+}
+
+(async function(){
+  try{
+    const urls = ['data/processed/bilan.json','data/processed/prod-national-annuel-filiere.json'];
+    const rs = await Promise.all(urls.map(u => fetch(u)));
+    rs.forEach((r,i) => { if(!r.ok) throw new Error(urls[i] + ' : HTTP ' + r.status + (i === 0 ? ' (lancez scripts/build_bilan.py)' : '')); });
+    [Dd, R] = await Promise.all(rs.map(r => r.json()));
+    years = Dd.conso_secteur.annees; S = Dd.conso_secteur.series;
+    total = years.map((y,i) => Object.keys(S).reduce((a,k) => a + (S[k][i] || 0), 0));
+    $('ref').innerHTML = years.map(y => '<option>' + y + '</option>').join('');
+    Object.keys(S).forEach(k => { const b = document.createElement('button'); b.type = 'button'; b.textContent = k; b.dataset.k = k; b.onclick = () => setSector(k); $('sect').appendChild(b); });
+    $('ref').onchange = drawSector;
+    const rows = R.slice().sort((x,y) => x.annee - y.annee);
+    GS.rte = {label:'RTE via ODRÉ', years:rows.map(r => r.annee), series:{'Nucléaire':rows.map(r => r.production_nucleaire), 'Hydraulique':rows.map(r => r.production_hydraulique), 'Éolien':rows.map(r => r.production_eolienne), 'Solaire':rows.map(r => r.production_solaire), 'Gaz':rows.map(r => r.production_thermique_gaz)}};
+    try{ const re = await fetch('data/processed/ember_france_gen.json'); if(re.ok){ const E = await re.json(), m = {Nuclear:'Nucléaire', Hydro:'Hydraulique', Wind:'Éolien', Solar:'Solaire', Gas:'Gaz'}, ser = {};
+      for(const k in m) if(E.series[k]) ser[m[k]] = E.series[k]; GS.ember = {label:'Ember (CC BY 4.0), ' + E.annees[0] + ' à ' + E.annees[E.annees.length-1], years:E.annees, series:ser}; } }catch(e){}
+    Object.keys(GS).forEach(k => { const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.textContent = k === 'rte' ? 'RTE (2012 à 2025)' : 'Ember (depuis ' + GS[k].years[0] + ')'; b.onclick = () => setSrc(k); $('srcsel').appendChild(b); });
+    $('y0').onchange = $('y1').onchange = drawTest;
+    drawConso(); setSector(Object.keys(S).includes('Industrie') ? 'Industrie' : Object.keys(S)[0]); drawProd(); setSrc(GS.ember ? 'ember' : 'rte');
+  }catch(e){ $('error').innerHTML = '<p class="err"><strong>Impossible de charger les données.</strong> ' + e.message + '<br>En local, ouvrez la page via un serveur (<code>python -m http.server 8000</code>).</p>'; }
+})();
+</script>
+</body>
+</html>
