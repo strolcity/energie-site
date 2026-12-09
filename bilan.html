@@ -64,6 +64,9 @@ footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line);color:v
   <div class="panel chart"><canvas id="c4" role="img" aria-label="Évolution des filières, base 100 l’année de départ"></canvas></div>
   <table id="t4"></table>
   <p class="take" id="x4"></p>
+  <h3 style="font-family:var(--sans);margin:1.6rem 0 .2rem">Et si on s’arrête une autre année ?</h3>
+  <table id="t5"></table>
+  <p class="note" id="r5"></p>
 
   <div id="error"></div>
   <footer><p><strong>Sources.</strong> SDES, Chiffres clés de l’énergie, édition 2026 (fichier de données associé) : consommation corrigée des variations climatiques (périmètre et définitions à vérifier dans les notes du fichier) ; RTE, production annuelle par filière via ODRÉ (Licence Ouverte 2.0) ; Ember, Yearly Electricity Data (CC BY 4.0), pour les années 2000 à 2011.</p>
@@ -142,9 +145,24 @@ function drawTest(){
   const mult = k => at(k,a) > 0.05 ? at(k,b)/at(k,a) : null;
   $('t4').innerHTML = '<tr><th>Filière</th><th>' + a + '</th><th>' + b + '</th><th>Multiplicateur</th></tr>' +
     F.map(([k]) => '<tr><td>' + k + '</td><td>' + nf(at(k,a),1) + ' TWh</td><td>' + nf(at(k,b),1) + ' TWh</td><td>' + (mult(k) === null ? 'non calculable (base trop faible)' : '× ' + nf(mult(k),2)) + '</td></tr>').join('');
+  drawSens(G, a, b);
   const sol = mult('Solaire'), gaz = mult('Gaz');
   $('x4').innerHTML = 'Source : ' + G.label + '. ' + (sol !== null && gaz !== null ? 'Entre ' + a + ' et ' + b + ', le solaire est multiplié par ' + nf(sol,1) + ' et le gaz par ' + nf(gaz,1) + '. ' : 'Choisissez une année de départ où le solaire est déjà notable. ') +
     'Une corrélation ne prouve pas une cause : le gaz dépend aussi du nucléaire disponible et des exportations. Regardez 2022, année de très faible production nucléaire, puis 2025.';
+}
+
+function pearson(x, y){ const n = x.length, mx = x.reduce((s,v) => s + v, 0)/n, my = y.reduce((s,v) => s + v, 0)/n; let sxy = 0, sx = 0, sy = 0;
+  for(let i = 0; i < n; i++){ sxy += (x[i]-mx)*(y[i]-my); sx += (x[i]-mx)**2; sy += (y[i]-my)**2; } return sx && sy ? sxy/Math.sqrt(sx*sy) : null; }
+
+function drawSens(G, a, b){
+  const ys = G.years, A = G.series; if(!(A['Solaire'] && A['Gaz'] && A['Nucléaire'])){ $('t5').innerHTML = ''; $('r5').textContent = ''; return; }
+  const at = (k,y) => A[k][ys.indexOf(y)], sg = v => (v >= 0 ? '+' : '−') + nf(Math.abs(v),1), mul = (k,y) => at(k,a) > 0.05 ? '× ' + nf(at(k,y)/at(k,a),2) : '—';
+  $('t5').innerHTML = '<tr><th>Fin</th><th>Solaire</th><th>Gaz</th><th>Nucléaire (TWh)</th><th>Gaz (TWh)</th><th>Solaire (TWh)</th></tr>' +
+    ys.filter(y => y > a).map(y => '<tr' + (y === b ? ' style="font-weight:700"' : '') + '><td>' + y + '</td><td>' + mul('Solaire',y) + '</td><td>' + mul('Gaz',y) + '</td><td>' + sg(at('Nucléaire',y) - at('Nucléaire',a)) + '</td><td>' + sg(at('Gaz',y) - at('Gaz',a)) + '</td><td>' + sg(at('Solaire',y) - at('Solaire',a)) + '</td></tr>').join('');
+  const idx = ys.map((y,i) => i).filter(i => ys[i] > a && A['Gaz'][i] != null && A['Gaz'][i-1] != null);
+  const d = k => idx.map(i => A[k][i] - A[k][i-1]);
+  const rn = pearson(d('Gaz'), d('Nucléaire')), rs = pearson(d('Gaz'), d('Solaire'));
+  $('r5').textContent = 'Sur les ' + idx.length + ' variations d’une année à l’autre depuis ' + a + ', la corrélation du gaz est de ' + (rn === null ? '—' : nf(rn,2)) + ' avec le nucléaire et de ' + (rs === null ? '—' : nf(rs,2)) + ' avec le solaire (−1 : sens opposés, 0 : aucun lien, +1 : même sens). Peu d’années : à prendre comme un indice, pas comme une preuve.';
 }
 
 function setSrc(k, keep){
