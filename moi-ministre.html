@@ -25,7 +25,7 @@ p{max-width:66ch;margin:.6rem 0}
 .btns button{font:500 .88rem var(--sans);padding:.4rem .7rem;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:.35rem;cursor:pointer}
 .btns button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--wind);outline-offset:2px}
-.bar{position:sticky;top:0;z-index:5;background:var(--paper);padding:.5rem 0;margin:.5rem 0 1rem;display:grid;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr))}
+.bar{position:sticky;top:var(--navh,0px);z-index:5;background:var(--paper);padding:.5rem 0;margin:.5rem 0 1rem;display:grid;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr))}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:.5rem;padding:.55rem .75rem}
 .card .t{font:500 .75rem var(--sans);color:var(--muted)}
 .card .v{font:700 1.15rem/1.25 var(--sans)}
@@ -53,10 +53,11 @@ td input{width:6rem;font:1rem var(--sans);padding:.25rem .4rem;border:1px solid 
 details{margin-top:1.2rem}summary{font:700 1rem var(--sans);cursor:pointer}
 footer{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
 </style>
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js" defer></script>
 </head>
 <body>
 <main>
-  <a href="index.html">← Retour à l’accueil</a>
   <h1>Moi, ministre de l’énergie</h1>
   <p class="lead">Réglez à gauche ce que la France consommera en électricité en 2050, à droite comment elle la produira. Les résultats se mettent à jour à chaque mouvement. Partez d’un scénario, puis modifiez-le.</p>
 

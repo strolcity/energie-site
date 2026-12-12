@@ -3,139 +3,158 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Que fait l’électricité française à midi ?</title>
-<meta name="description" content="Les données de RTE ramenées à une journée moyenne de printemps : solaire, nucléaire, consommation, exportations.">
+<title>L’énergie, l’électricité : comprendre les chiffres</title>
+<meta name="description" content="L’énergie et l’électricité en France expliquées simplement, avec les chiffres officiels : consommation, production, scénarios pour 2050.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Literata:wght@400;600&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
-:root{
-  --paper:#f5f7f6; --ink:#16231f; --muted:#56655f; --line:#d5ddd9; --panel:#ffffff;
-  --nuc:#3a4fb5; --solar:#d98e04; --wind:#14899a; --exp:#b5483a; --hydro:#6aa3d9; --gas:#8a6d5a; --bio:#6b8f4e;
-  --sans:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --serif:"Literata",Georgia,"Times New Roman",serif;
-}
+:root{--paper:#f5f7f6;--ink:#16231f;--muted:#56655f;--line:#d5ddd9;--panel:#fff;--wind:#14899a;
+--sans:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;--serif:"Literata",Georgia,"Times New Roman",serif}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font:1.05rem/1.65 var(--serif)}
-main{max-width:64rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}
-h1,h2{font-family:var(--sans);line-height:1.15;margin:0}
-h1{font-size:clamp(2rem,5.5vw,3.4rem);font-weight:700;max-width:18ch;letter-spacing:-.01em}
-h2{font-size:1.5rem;font-weight:700;margin-top:4rem}
-p{max-width:62ch;margin:.9rem 0}
-.lead{color:var(--muted);font-size:1.12rem}
-.controls{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.75rem 0 .75rem}
-.controls button{font:500 .95rem var(--sans);padding:.45rem .9rem;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:.4rem;cursor:pointer}
-.controls button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-button:focus-visible{outline:3px solid var(--wind);outline-offset:2px}
-.chart{background:var(--panel);border:1px solid var(--line);border-radius:.5rem;padding:1rem;height:min(26rem,70vw);min-height:19rem}
-.takeaway{border-left:4px solid var(--solar);padding-left:1rem;margin-top:1.25rem;font-size:1.08rem}
-.note{color:var(--muted);font-size:.92rem}
-footer{margin-top:4rem;padding-top:1.25rem;border-top:1px solid var(--line);color:var(--muted);font-size:.92rem}
-.err{background:#fbeceb;border:1px solid var(--exp);padding:1rem;border-radius:.4rem}
+body{margin:0;color:var(--ink);font:1.08rem/1.7 var(--serif)}
+main{max-width:62rem;margin:0 auto;padding:2.2rem 1.4rem 3.5rem}
+h1,h2,h3,summary,.sans{font-family:var(--sans)}
+h1{font-size:clamp(2.1rem,5.6vw,3.4rem);line-height:1.1;margin:.2rem 0 .8rem;max-width:20ch;letter-spacing:-.01em}
+h2{font-size:1.55rem;line-height:1.2;margin:3.2rem 0 .6rem}
+h3{font-size:1.05rem;margin:0 0 .3rem}
+p{max-width:64ch;margin:.8rem 0}
+a{color:#3a4fb5}
+.lead{font-size:1.2rem;color:var(--muted);max-width:56ch}
+.note{color:var(--muted);font-size:.9rem}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:.6rem;padding:1.1rem 1.2rem}
+.bar2{display:flex;border-radius:.45rem;overflow:hidden;min-height:2.6rem;margin:.9rem 0 .4rem}
+.bar2 span{flex:var(--w) 1 0;background:var(--c);display:flex;align-items:center;padding:0 .45rem;font:600 .8rem var(--sans);color:#16231f;overflow:hidden;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:.3rem 1rem;font:500 .82rem var(--sans);color:var(--muted);margin:.2rem 0 1rem}
+.legend i{display:inline-block;width:.7rem;height:.7rem;border-radius:2px;margin-right:.35rem;background:var(--c)}
+.steps{display:flex;gap:1rem;align-items:flex-end;margin:1.2rem 0 .4rem;max-width:32rem}
+.steps div{flex:1;text-align:center;font:500 .82rem/1.3 var(--sans);color:var(--muted)}
+.steps i{display:block;height:calc(var(--h) * 2.6px);background:#00a6dd;border-radius:.3rem .3rem 0 0;margin:.3rem auto 0;width:70%}
+.steps b{display:block;font-size:1.2rem;color:var(--ink)}
+.facts{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));margin:1rem 0}
+.facts .panel b{display:block;font:700 1.5rem/1.2 var(--sans)}
+.facts .panel span{font:400 .86rem/1.4 var(--sans);color:var(--muted)}
+.cards{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));margin:1.2rem 0}
+.card{display:flex;flex-direction:column;gap:.5rem;background:var(--panel);border:1px solid var(--line);border-radius:.7rem;padding:1.1rem;color:inherit;text-decoration:none;border-top:5px solid var(--c)}
+.card:hover{box-shadow:0 4px 16px rgba(0,0,0,.14);transform:translateY(-1px)}
+.card .ic{display:grid;place-items:center;width:2.6rem;height:2.6rem;border-radius:.6rem;background:var(--c);color:#fff}
+.card .ic svg{width:1.6rem;height:1.6rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card p{margin:0;font:400 .92rem/1.5 var(--sans);color:var(--muted)}
+.live{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));margin:1.2rem 0}
+.live a{display:block;background:var(--panel);border:1px solid var(--line);border-radius:.7rem;overflow:hidden;color:inherit;text-decoration:none}
+.live a:hover{box-shadow:0 4px 16px rgba(0,0,0,.16)}
+.live svg{display:block;width:100%;height:auto}
+.live .cap{padding:.8rem 1rem 1rem}
+.live .cap b{font:700 1.05rem var(--sans);display:block}
+.live .cap span{font:400 .9rem/1.45 var(--sans);color:var(--muted)}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--wind);outline-offset:2px}
+details{margin:.6rem 0}summary{cursor:pointer;font-weight:700}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+footer p{max-width:none}
 </style>
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js" defer></script>
 </head>
 <body>
 <main>
-  <h1>Que fait l’électricité française à midi ?</h1>
-  <p class="lead">Les données de RTE, mesurées toutes les demi-heures, ramenées à une journée moyenne d’avril à juin. Choisissez une année.</p>
+  <h1>L’énergie, l’électricité : comprendre les chiffres avant de choisir</h1>
+  <p class="lead">Ce site met à la portée de tous les ordres de grandeur de l’énergie en France, avec les données officielles, pour pouvoir en discuter chiffres en main, qu’on soit pour ou contre le nucléaire, l’éolien ou le solaire.</p>
 
-  <p><a href="ministre.html">Et si on fermait un réacteur ? Faites le calcul</a><br><a href="simulateur.html">Un parc de production peut-il tenir toute l’année ? Testez-le heure par heure</a><br><a href="moi-ministre.html">Moi, ministre : réglez la consommation et la production de 2050</a><br><a href="scenarios.html">Le réel et sept scénarios pour 2050 : RTE, négaWatt, plan PCF</a><br><a href="bilan.html">Le bilan depuis 1990 : qui consomme, qui produit, et la crise de 2008</a></p>
+  <h2>L’énergie et l’électricité, ce n’est pas la même chose</h2>
+  <p>Quand on parle d’énergie, on pense souvent à l’électricité. Pourtant l’électricité n’est qu’une partie de l’énergie que la France consomme : celle qui arrive par les prises, les bornes de recharge et les machines électriques. Le reste, ce sont surtout des carburants, du gaz et du bois qu’on brûle directement, dans les moteurs, les chaudières et les fours.</p>
+  <div class="panel">
+    <h3>Ce que la France consomme en énergie, en 2025</h3>
+    <p class="note" style="margin-top:0">Environ 1 450 TWh au total (un TWh, ou térawattheure, c’est un milliard de kWh).</p>
+    <div class="bar2" role="img" aria-label="Énergie finale consommée en 2025 : 58 % d’énergies fossiles, 27 % d’électricité directe, 12 % de bioénergies et autres, 2 % de chaleur de l’environnement">
+      <span style="--w:58;--c:#c7b27d">Fossiles 58 %</span>
+      <span style="--w:27;--c:#00a6dd">Électricité 27 %</span>
+      <span style="--w:12;--c:#80c080">12 %</span>
+      <span style="--w:2;--c:#f09848"></span>
+    </div>
+    <div class="legend"><span><i style="--c:#c7b27d"></i>pétrole, gaz, charbon</span><span><i style="--c:#00a6dd"></i>électricité directe</span><span><i style="--c:#80c080"></i>bioénergies et autres</span><span><i style="--c:#f09848"></i>chaleur de l’environnement (2 %)</span></div>
+    <p class="note" style="margin:0">Source : RTE, actualisation des Futurs énergétiques, décembre 2026 (trajectoire médiane, situation de 2025). Selon RTE, la part de l’électricité est restée à peu près stable pendant quinze ans.</p>
+  </div>
+  <p>Plus de la moitié de l’énergie que nous utilisons vient donc encore de pétrole, de gaz et de charbon. C’est là que se joue l’essentiel de la transition énergétique.</p>
 
-  <div class="controls" id="years" role="group" aria-label="Année"></div>
-  <div class="chart"><canvas id="spring" role="img" aria-label="Production et consommation d’électricité au fil d’une journée moyenne de printemps"></canvas></div>
-  <p class="takeaway" id="spring-text"></p>
-  <p class="note">Gigawatts (GW) : une puissance, à chaque heure de la journée. Un réacteur récent en fournit environ 1,5.</p>
+  <h2>Pourquoi on parle d’électrifier</h2>
+  <p>Brûler un carburant fossile émet du CO₂. En France, les transports sont le premier poste d’émissions : <strong>124,9 millions de tonnes d’équivalent CO₂ en 2024, soit 34 % du total national</strong> (SDES, d’après l’inventaire du Citepa). L’électricité produite en France émet très peu : environ <strong>19,6 grammes de CO₂ par kWh</strong> en 2025 selon RTE, pour les seules émissions directes.</p>
+  <p>Remplacer une voiture thermique par une voiture électrique, une chaudière à gaz par une pompe à chaleur ou un four au gaz par un four électrique, c’est donc faire reculer les fossiles. Mais cela demande plus d’électricité. Dans sa trajectoire médiane pour 2050, RTE prévoit :</p>
+  <div class="panel">
+    <div class="steps" role="img" aria-label="Part de l’électricité dans l’énergie consommée : 27 % en 2025, 31 % en 2030, 47 % en 2040, 61 % en 2050">
+      <div><b>27 %</b><i style="--h:27"></i>2025<br>1 450 TWh</div>
+      <div><b>31 %</b><i style="--h:31"></i>2030<br>1 380 TWh</div>
+      <div><b>47 %</b><i style="--h:47"></i>2040<br>1 150 TWh</div>
+      <div><b>61 %</b><i style="--h:61"></i>2050<br>980 TWh</div>
+    </div>
+    <p class="note" style="margin:.4rem 0 0">Part de l’électricité dans l’énergie consommée, et énergie totale (RTE, trajectoire médiane). Il s’agit d’une trajectoire possible, pas d’une prévision.</p>
+  </div>
+  <p>L’énergie totale baisserait (moins de gaspillage, des moteurs électriques plus efficaces) tandis que l’électricité consommée passerait d’environ 450 TWh aujourd’hui à 810 TWh. Reste à savoir comment produire cette électricité : c’est la question des scénarios.</p>
 
-  <h2>Ce que la France produit, année par année</h2>
-  <div class="chart"><canvas id="annual" role="img" aria-label="Production annuelle d’électricité par filière"></canvas></div>
-  <p class="takeaway" id="annual-text"></p>
-  <p class="note">Térawattheures (TWh) : une énergie, sur toute l’année. 1 TWh = 1 milliard de kWh.</p>
+  <h2>Comment la France produit son électricité</h2>
+  <div class="panel">
+    <h3>Production d’électricité en 2025 : 548 TWh</h3>
+    <div class="bar2" role="img" aria-label="Production d’électricité 2025 : nucléaire 373 TWh, hydraulique 62, éolien 50, solaire 33, bioénergies 11, thermique fossile 19">
+      <span style="--w:373;--c:#f8c848">Nucléaire 373</span>
+      <span style="--w:62.4;--c:#6098c8">62</span>
+      <span style="--w:49.6;--c:#70b0b0">50</span>
+      <span style="--w:32.9;--c:#f09848">33</span>
+      <span style="--w:10.9;--c:#80c080"></span>
+      <span style="--w:18.7;--c:#e86030"></span>
+    </div>
+    <div class="legend"><span><i style="--c:#f8c848"></i>nucléaire 373 TWh</span><span><i style="--c:#6098c8"></i>hydraulique 62</span><span><i style="--c:#70b0b0"></i>éolien 50</span><span><i style="--c:#f09848"></i>solaire 33</span><span><i style="--c:#80c080"></i>bioénergies 11</span><span><i style="--c:#e86030"></i>gaz, charbon, fioul 19</span></div>
+    <p class="note" style="margin:0">Source : RTE, production annuelle par filière, via ODRÉ. La France a consommé 446 TWh et exporté plus de 90 TWh de plus qu’elle n’en a importé.</p>
+  </div>
+  <p>Il y a une difficulté particulière avec l’électricité : elle se stocke très mal. À chaque instant, ce qui est produit doit être égal à ce qui est consommé. Le solaire produit à midi, la consommation culmine un soir d’hiver, le vent est capricieux et un réacteur ne s’ajuste pas à la minute. C’est pourquoi on regarde ici <em>l’heure par heure</em>, pas seulement le total annuel.</p>
 
-  <div id="error"></div>
+  <div class="facts">
+    <div class="panel"><b>1 kWh</b><span>de quoi allumer une ampoule LED de 10 W pendant 100 heures.</span></div>
+    <div class="panel"><b>1 TWh</b><span>un milliard de kWh, soit la consommation annuelle d’environ 200 000 ménages (à 5 000 kWh par an chacun).</span></div>
+    <div class="panel"><b>≈ 7,7 TWh</b><span>produits en un an par un réacteur de 1 300 MW qui fonctionne 68 % du temps.</span></div>
+  </div>
+
+  <h2>Ce que vous trouverez sur ce site</h2>
+  <div class="cards">
+    <a class="card" href="bilan.html" style="--c:#00a6dd"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/><path d="M3 20.5h18"/></svg></span><h3>Le bilan, depuis 1990</h3><p>Qui consomme l’électricité ? La crise de 2008 a-t-elle été rattrapée ? Le solaire a-t-il fait monter le gaz ?</p></a>
+    <a class="card" href="scenarios.html" style="--c:#e08a2e"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="6" cy="5.5" r="2"/><circle cx="18" cy="5.5" r="2"/><circle cx="12" cy="18.5" r="2"/><path d="M6 7.5v2.5c0 2 2.5 3 6 3s6-1 6-3V7.5M12 13v3.5"/></svg></span><h3>Les scénarios pour 2050</h3><p>RTE, négaWatt, plan climat du PCF : consommation, production, émissions et terrain, côte à côte.</p></a>
+    <a class="card" href="moi-ministre.html" style="--c:#8a3f9a"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span><h3>Moi, ministre</h3><p>Réglez la consommation par usage et le mix de production de 2050, puis voyez si l’année tient heure par heure.</p></a>
+    <a class="card" href="ministre.html" style="--c:#c99a10"><span class="ic"><svg viewBox="0 0 24 24"><path d="M7.5 21c.9-3.6.9-6.2-.2-9.2.1-3.9 1.7-6.7 2.9-8.8h3.6c1.2 2.1 2.8 4.9 2.9 8.8-1.1 3-1.1 5.6-.2 9.2z"/><path d="M3 21h18"/></svg></span><h3>Un réacteur en moins</h3><p>Combien d’éoliennes, de panneaux solaires, de batteries ou de centrales à gaz pour compenser un réacteur ?</p></a>
+  </div>
+
+  <h2>Regardez en temps réel sur ces sites</h2>
+  <p>Pour voir l’électricité française et européenne en direct, deux sites de référence, qui s’ouvrent dans un nouvel onglet.</p>
+  <div class="live">
+    <a href="https://www.rte-france.com/donnees-publications/eco2mix-donnees-temps-reel" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 400 190" role="img" aria-label="Illustration : courbes de production et de consommation d’électricité au fil de la journée"><rect width="400" height="190" fill="#eef3f1"/>
+        <path d="M0 150H400" stroke="#c5d0cb"/><path d="M0 110H400M0 70H400M0 30H400" stroke="#dfe7e3"/>
+        <path d="M0 150V108Q60 104 110 106T220 98T320 104T400 100V150Z" fill="#f8c848"/>
+        <path d="M0 108Q60 104 110 106T220 98T320 104T400 100V92Q330 96 270 90T150 96T0 92Z" fill="#6098c8"/>
+        <path d="M120 92Q170 62 215 60T290 92Z" fill="#f09848"/>
+        <path d="M0 78Q60 70 110 56T210 44T310 62T400 58" fill="none" stroke="#16231f" stroke-width="3"/></svg>
+      <div class="cap"><b>éCO2mix, par RTE</b><span>La production et la consommation d’électricité en France, au quart d’heure, par filière.</span></div></a>
+    <a href="https://app.electricitymaps.com/map/fifteen_minutes" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 400 190" role="img" aria-label="Illustration : carte de pays colorés selon l’intensité carbone de leur électricité"><rect width="400" height="190" fill="#e6eef0"/>
+        <path d="M70 120 90 70 130 52 170 60 190 40 235 48 250 80 290 90 310 130 280 160 220 168 190 150 150 160 100 150Z" fill="#9ccf9c" stroke="#fff" stroke-width="3"/>
+        <path d="M190 40 235 48 250 80 215 96 190 80Z" fill="#e8c36a" stroke="#fff" stroke-width="3"/>
+        <path d="M250 80 290 90 310 130 262 130Z" fill="#d98b6a" stroke="#fff" stroke-width="3"/>
+        <path d="M100 150 150 160 190 150 170 118 120 112Z" fill="#6fbf8f" stroke="#fff" stroke-width="3"/>
+        <circle cx="170" cy="100" r="5" fill="#16231f"/><circle cx="240" cy="110" r="5" fill="#16231f"/></svg>
+      <div class="cap"><b>Electricity Maps</b><span>L’intensité carbone de l’électricité pays par pays, en direct, avec les échanges aux frontières.</span></div></a>
+  </div>
+  <p class="note">Illustrations réalisées pour ce site ; les logos et captures de ces services ne sont pas reproduits.</p>
+
+  <h2>Les règles du jeu</h2>
+  <p>Les chiffres viennent de sources officielles (RTE, SDES, Citepa) ou des documents publiés par les scénarios eux-mêmes, et chaque page cite ses sources. Ce qui est estimé ou supposé est signalé, en rouge dans les tableaux, et les hypothèses sont modifiables. Ce site compare des scénarios, il n’en recommande aucun. Les opinions de l’auteur, quand il y en a, sont signalées comme telles.</p>
+  <!-- À COMPLÉTER PAR L’AUTEUR : une phrase pour dire qui fait ce site (projet personnel, éventuelle appartenance politique ou syndicale). La transparence renforce la confiance. -->
+  <details><summary>Petit lexique</summary>
+    <p><strong>kWh, TWh.</strong> Des quantités d’énergie. 1 TWh = 1 milliard de kWh.</p>
+    <p><strong>MW, GW.</strong> Des puissances, c’est-à-dire ce qu’une installation peut fournir à un instant. 1 GW = 1 000 MW. Un réacteur fournit de 0,9 à 1,65 GW selon son modèle.</p>
+    <p><strong>Facteur de charge.</strong> Le rapport entre ce qu’une installation produit en un an et ce qu’elle produirait si elle tournait à pleine puissance toute l’année. Environ 68 % pour le nucléaire français, 23 % pour l’éolien, 14 % pour le solaire.</p>
+    <p><strong>Énergie finale.</strong> L’énergie qui arrive chez le consommateur (carburant dans le réservoir, électricité à la prise), avant les pertes de production et de transport.</p>
+  </details>
 
   <footer>
-    <p><strong>Source.</strong> RTE, éCO2mix national, via le portail ODRÉ. <span id="gen"></span></p>
-    <p><strong>Limites.</strong> Les données les plus récentes sont « temps réel » et seront corrigées. La baisse du nucléaire à midi reflète en partie sa modulation, mais éCO2mix ne la mesure pas directement : ni l’écrêtement ni les prix négatifs n’y figurent. Les échanges sont des flux physiques, légèrement différents du solde commercial publié par RTE.</p>
+    <p><strong>Sources.</strong> RTE, actualisation des Futurs énergétiques (décembre 2026) ; RTE, production annuelle par filière et Bilan électrique 2025 ; SDES, Chiffres clés des transports 2026 (d’après le Citepa, inventaire Secten) ; SDES, Chiffres clés de l’énergie 2026. Dernière mise à jour : décembre 2026.</p>
   </footer>
 </main>
-
-<script>
-const COL = {nuc:'#3a4fb5',solar:'#d98e04',wind:'#14899a',cons:'#16231f',exp:'#b5483a',hydro:'#6aa3d9',gas:'#8a6d5a',bio:'#6b8f4e'};
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-Chart.defaults.font.family = '"Archivo",system-ui,sans-serif';
-Chart.defaults.animation = reduce ? false : {duration:300};
-const nf = (n,d=0) => Number(n).toLocaleString('fr-FR',{maximumFractionDigits:d});
-
-async function getJSON(p){
-  const r = await fetch(p);
-  if(!r.ok) throw new Error(p + ' : HTTP ' + r.status);
-  return r.json();
-}
-
-let springChart;
-function drawSpring(profile, year){
-  const p = profile[year];
-  const labels = p.hours.map(h => h + ' h');
-  const ds = [
-    {label:'Consommation', data:p.cons_gw, borderColor:COL.cons, borderWidth:3},
-    {label:'Nucléaire', data:p.nuc_gw, borderColor:COL.nuc},
-    {label:'Solaire', data:p.solar_gw, borderColor:COL.solar},
-    {label:'Éolien', data:p.wind_gw, borderColor:COL.wind},
-    {label:'Exportations nettes', data:p.net_export_gw, borderColor:COL.exp, borderDash:[6,4]}
-  ].map(d => ({...d, pointRadius:0, tension:.25, borderWidth:d.borderWidth||2}));
-  if(springChart){ springChart.data.labels = labels; springChart.data.datasets = ds; springChart.update(); }
-  else springChart = new Chart('spring', {type:'line', data:{labels, datasets:ds}, options:{
-    maintainAspectRatio:false, interaction:{mode:'index', intersect:false},
-    scales:{y:{title:{display:true,text:'GW'}}, x:{ticks:{maxTicksLimit:12}}},
-    plugins:{legend:{position:'bottom'}, tooltip:{callbacks:{label:c => c.dataset.label + ' : ' + nf(c.parsed.y,1) + ' GW'}}}}});
-
-  const i4 = p.hours.indexOf(4), i13 = p.hours.indexOf(13);
-  const dn = p.nuc_gw[i13] - p.nuc_gw[i4];
-  const nucTxt = Math.abs(dn) < 1
-    ? 'Le nucléaire reste à peu près stable (' + nf(p.nuc_gw[i13]) + ' GW).'
-    : 'Le nucléaire passe de ' + nf(p.nuc_gw[i4]) + ' GW à 4 h à ' + nf(p.nuc_gw[i13]) + ' GW à 13 h (' + (dn<0?'−':'+') + nf(Math.abs(dn)) + ' GW).';
-  document.getElementById('spring-text').textContent =
-    'Au printemps ' + year + ', à 13 h, le solaire fournit en moyenne ' + nf(p.solar_gw[i13]) + ' GW. ' + nucTxt +
-    ' La France exporte alors ' + nf(p.net_export_gw[i13]) + ' GW en moyenne, pour une consommation de ' + nf(p.cons_gw[i13]) + ' GW.';
-}
-
-function drawAnnual(annual){
-  const years = Object.keys(annual).sort();
-  const labels = years.map(y => annual[y].partial ? y + ' (partiel)' : y);
-  const series = [['Nucléaire','nuc_twh',COL.nuc],['Hydraulique','hydro_twh',COL.hydro],['Éolien','wind_twh',COL.wind],
-                  ['Solaire','solar_twh',COL.solar],['Bioénergies','bio_twh',COL.bio],['Gaz','gas_twh',COL.gas]];
-  new Chart('annual', {type:'bar', data:{labels, datasets:series.map(([l,k,c]) => ({label:l, data:years.map(y => annual[y][k]), backgroundColor:c})).concat([{type:'line', label:'Consommation', data:years.map(y => annual[y].cons_twh), borderColor:COL.cons, backgroundColor:COL.cons, borderWidth:3, pointRadius:4, order:0}])},
-    options:{maintainAspectRatio:false, scales:{x:{stacked:true}, y:{stacked:true, title:{display:true,text:'TWh'}}},
-      plugins:{legend:{position:'bottom'}, tooltip:{callbacks:{label:c => c.dataset.label + ' : ' + nf(c.parsed.y,1) + ' TWh'}}}}});
-  const full = years.filter(y => !annual[y].partial).pop();
-  const a = annual[full];
-  document.getElementById('annual-text').textContent =
-    'En ' + full + ', le nucléaire a produit ' + nf(a.nuc_twh) + ' TWh, l’éolien ' + nf(a.wind_twh) + ', le solaire ' + nf(a.solar_twh) +
-    '. La France a exporté ' + nf(a.net_export_twh) + ' TWh de plus qu’elle n’en a importé.';
-}
-
-(async function(){
-  try{
-    const [profile, annual, meta] = await Promise.all([
-      getJSON('data/processed/spring_profile.json'), getJSON('data/processed/annual_mix.json'), getJSON('data/processed/meta.json')]);
-    const years = Object.keys(profile).sort();
-    const box = document.getElementById('years');
-    years.forEach(y => {
-      const b = document.createElement('button');
-      b.textContent = y; b.type = 'button';
-      b.onclick = () => { box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); drawSpring(profile, y); };
-      box.appendChild(b);
-    });
-    const last = box.lastElementChild; last.click();
-    drawAnnual(annual);
-    document.getElementById('gen').textContent = 'Données calculées le ' + new Date(meta.generated_at).toLocaleDateString('fr-FR') + '.';
-  }catch(e){
-    document.getElementById('error').innerHTML = '<p class="err"><strong>Impossible de charger les données.</strong> ' + e.message +
-      '<br>En local, ouvrez la page via un serveur (<code>python -m http.server 8000</code>), pas en double-cliquant sur le fichier.</p>';
-  }
-})();
-</script>
 </body>
 </html>
