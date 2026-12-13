@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le soir d'hiver à 19 h : le vrai test des scénarios</title>
+<meta name="description" content="Pourquoi la contrainte n'est pas la production annuelle mais le soir d'hiver : replay du 8 février 2012, recharge des voitures électriques à 19 h, pompes à chaleur, et ce que chaque scénario y répond.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Literata:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--paper:#f5f7f6;--ink:#16231f;--muted:#56655f;--line:#d5ddd9;--panel:#fff;--nuc:#3a4fb5;--solar:#d98e04;--wind:#14899a;--warn:#b5483a;
+--sans:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;--serif:"Literata",Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1.05rem/1.65 var(--serif)}
+main{max-width:64rem;margin:0 auto;padding:2rem 1.25rem 4rem}
+a{color:var(--nuc)}
+h1,h2,h3,label,button,th{font-family:var(--sans)}
+h1{font-size:clamp(2rem,5.5vw,3.2rem);line-height:1.12;margin:.6rem 0;max-width:24ch}
+h2{font-size:1.4rem;margin:3rem 0 .5rem}
+h3{font-size:1rem;margin:0}
+p{max-width:62ch;margin:.8rem 0}
+.lead{color:var(--muted);font-size:1.1rem}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:.5rem;padding:1.25rem}
+.chart{height:22rem}
+.grid{display:grid;gap:1.25rem;grid-template-columns:1fr}
+@media(min-width:800px){.grid{grid-template-columns:20rem 1fr;align-items:start}}
+.field{margin-bottom:1rem}
+.field>label{font-family:var(--sans);display:block;font-weight:700;font-size:.92rem;margin-bottom:.3rem}
+input[type=number]{font:1rem var(--sans);padding:.4rem .55rem;border:1px solid var(--line);border-radius:.35rem;background:#fff;color:var(--ink);width:100%}
+.res{display:grid;gap:0}
+.row{padding:.85rem 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .v{font:700 1.45rem/1.25 var(--sans);margin:.1rem 0}
+.row .how{font-size:.86rem;color:var(--muted);margin:.1rem 0 0;max-width:none}
+.warn{border-left:4px solid var(--solar);padding:.2rem 0 .2rem 1rem;margin:1.5rem 0}
+.note{color:var(--muted);font-size:.92rem}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:.5rem .4rem;border-bottom:1px solid var(--line)}
+td.n{font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line);color:var(--muted);font-size:.92rem}
+</style>
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<main>
+  <h1>Le soir d'hiver à 19 h : le vrai test des scénarios</h1>
+  <p class="lead">Un scénario peut tenir en TWh annuels et échouer un mercredi de janvier. À 19 h en hiver, le solaire produit zéro, et quand un anticyclone froid s'installe, l'éolien tombe bas en même temps sur toute l'Europe. C'est à cet instant précis que se juge un mix.</p>
+
+  <h2>Le record : 102,1 GW, un mercredi soir de février</h2>
+  <p>Le <strong>8 février 2012 vers 19 h</strong>, la France a demandé <strong>102,1 GW</strong> à son système électrique : c'est toujours le record. Un froid anticyclonique, partout dans le pays, en pleine semaine. À cette heure-là, le solaire ne produit strictement rien, et l'éolien ne pouvait pas être compté pour couvrir la pointe.</p>
+  <div class="panel chart"><canvas id="c1" role="img" aria-label="La journée du 8 février 2012 : consommation et production, quart d'heure par quart d'heure"></canvas></div>
+  <p class="note" id="n1">Chargement de la journée du 8 février 2012…</p>
+
+  <h2>La calculatrice du soir de pointe</h2>
+  <p>Réglez les hypothèses : combien de voitures électriques rechargent ce soir-là, combien de pompes à chaleur poussent à fond. La page calcule la pointe ajoutée, puis ce que chaque scénario met derrière. Tout est modifiable, les valeurs par défaut sont des ordres de grandeur issus des scénarios RTE.</p>
+  <div class="grid">
+    <div>
+      <div class="field"><label>Véhicules électriques en 2050 (millions)</label><input type="number" id="veParc" value="20" min="0" max="50" step="0.5"></div>
+      <div class="field"><label>Part qui recharge entre 18 h et 20 h (%)</label><input type="number" id="vePart" value="50" min="0" max="100" step="5"></div>
+      <div class="field"><label>Puissance de recharge (kW)</label><input type="number" id="veKw" value="7" min="1" max="22" step="0.5"></div>
+      <div class="field"><label>Logements chauffés à l'électrique (millions)</label><input type="number" id="pacParc" value="19" min="0" max="35" step="0.5"></div>
+      <div class="field"><label>Puissance électrique d'une PAC par grand froid (kW)</label><input type="number" id="pacKw" value="3" min="1" max="6" step="0.25"></div>
+      <div class="field"><label>Simultanéité des PAC (%)</label><input type="number" id="pacSim" value="50" min="0" max="100" step="5"></div>
+      <div class="field"><label>Consommation « historique » du pays à 19 h (GW)</label><input type="number" id="base" value="102" min="50" max="150" step="1"></div>
+      <div class="field"><label>Centres de données le soir (GW)</label><input type="number" id="dc" value="7" min="0" max="20" step="0.5"></div>
+    </div>
+    <div class="panel"><div class="res" id="res"></div></div>
+  </div>
+
+  <h2>Ce que chaque scénario met derrière la pointe</h2>
+  <p>À 19 h un soir d'anticyclone, ne restent que les moyens pilotables et les flexibilités. Voici ce que chaque scénario prévoit en 2050, à comparer à la pointe calculée ci-dessus.</p>
+  <div class="panel scroll"><table id="tbl"></table></div>
+  <p class="note">Sources des colonnes : RTE, actualisation des Futurs énergétiques (décembre 2026) et plan climat du PCF (2023). « V2G » : voitures qui redonnent de l'électricité au réseau. L'éolien terrestre et le solaire ne sont pas comptés ici : c'est précisément le scénario où ils manquent.</p>
+
+  <div class="warn"><p style="margin:0"><strong>Le coin du rebelle.</strong> Les 80 % du temps où le panneau solaire ne produit pas, il faut bien quelque chose derrière : un moyen pilotable (nucléaire, hydraulique, gaz), du stockage, ou de l'effacement — c'est-à-dire une usine arrêtée, un ascenseur bloqué ou un radiateur éteint. Le scénario M0 de RTE (100 % renouvelable) assume ce coût : 43 GW de centrales à gaz à alimenter en gaz décarboné, dont la production ferait environ 18 MtCO₂ par an si ce gaz restait fossile faute de biomasse. Aucun scénario n'échappe à cette équation ; ils la répartissent différemment.</p></div>
+
+  <div id="error"></div>
+  <footer>
+    <p><strong>Sources.</strong> Record de pointe et modalités : RTE, éCO2mix et Bilans électriques (8 février 2012, 102,1 GW vers 19 h). Paramètres 2050 : RTE, actualisation des Futurs énergétiques (flexibilité de la demande, centres de données, thermique décarboné par mix) ; PCF, Empreinte 2050 (pointe de 160 GW en 2050). Les valeurs de la calculatrice sont des hypothèses modifiables, pas des mesures.</p>
+  </footer>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const nf = (n,d=0) => Number(n).toLocaleString('fr-FR',{maximumFractionDigits:d});
+Chart.defaults.font.family = '"Archivo",system-ui,sans-serif';
+Chart.defaults.animation = false;
+
+/* ---- Journée du 8 février 2012 (éCO2mix consolidé, produit par scripts/build_journees_tendues.py) ---- */
+(async function(){
+  try{
+    const r = await fetch('data/processed/journees-tendues.json');
+    if(!r.ok) throw new Error('journees-tendues.json : HTTP ' + r.status);
+    const JJ = (await r.json()).jours;
+    const J = JJ.find(j => j.date === '2012-02-08') || JJ[0];
+    const h = J.heures.map(x => x.heure);
+    new Chart('c1', {type:'line', data:{labels:h, datasets:[
+      {label:'Consommation', data:J.heures.map(x => x.consommation), borderColor:'#16231f', borderWidth:2.5, pointRadius:0},
+      {label:'Nucléaire', data:J.heures.map(x => x.nucleaire), borderColor:'#3a4fb5', borderWidth:2, pointRadius:0},
+      {label:'Hydraulique', data:J.heures.map(x => x.hydraulique), borderColor:'#6098c8', borderWidth:2, pointRadius:0},
+      {label:'Éolien', data:J.heures.map(x => x.eolien), borderColor:'#70b0b0', borderWidth:2, pointRadius:0},
+      {label:'Solaire', data:J.heures.map(x => x.solaire), borderColor:'#d98e04', borderWidth:3, pointRadius:0},
+      {label:'Thermique fossile', data:J.heures.map(x => x.thermique), borderColor:'#b5483a', borderDash:[4,3], borderWidth:2, pointRadius:0}
+    ]}, options:{maintainAspectRatio:false, interaction:{mode:'nearest', intersect:false},
+      scales:{x:{ticks:{maxTicksLimit:12}}, y:{title:{display:true,text:'GW'}}},
+      plugins:{legend:{position:'bottom'}, tooltip:{callbacks:{label:c => c.dataset.label + ' : ' + nf(c.parsed.y,1) + ' GW'}}}}});
+    const pic = J.heures.reduce((a,b) => b.consommation > a.consommation ? b : a);
+    $('n1').textContent = J.date + ' : pointe de ' + nf(pic.consommation,1) + ' GW à ' + pic.heure +
+      '. À cette heure : solaire ' + nf(pic.solaire,1) + ' GW, éolien ' + nf(pic.eolien,1) + ' GW, nucléaire ' + nf(pic.nucleaire,1) + ' GW, hydraulique ' + nf(pic.hydraulique,1) + ' GW.';
+  }catch(e){
+    $('n1').innerHTML = 'Données non disponibles : ' + e.message + '. Générez le fichier avec <code>scripts/build_journees_tendues.py</code> (voir README).';
+  }
+})();
+
+/* ---- Calculatrice de pointe ---- */
+const DEFS = [
+  {sc:'RTE M0 (100 % EnR)', nuc:0, enm:50, hyd:22, step:15, bat:69, therm:43, v2g:'20 % des VE'},
+  {sc:'RTE M2 (nucléaire prolongé)', nuc:50, enm:31, hyd:22, step:11, bat:22, therm:18, v2g:'15 % des VE'},
+  {sc:'RTE N1 (relance progressive)', nuc:60, enm:29, hyd:22, step:8.5, bat:15, therm:14, v2g:'15 % des VE'},
+  {sc:'RTE N3 (relance forte)', nuc:74, enm:23, hyd:22, step:8.5, bat:8, therm:10, v2g:'15 % des VE'},
+  {sc:'RTE N4 (relance massive)', nuc:88, enm:8, hyd:24, step:8.5, bat:7, therm:3, v2g:'15 % des VE'},
+  {sc:'PCF Empreinte 2050', nuc:83.3, enm:33.3, hyd:27.7, step:10, bat:0, therm:12.9, v2g:'non chiffré'}
+];
+const fmt = v => nf(v,1);
+function calc(){
+  const veParc = +$('veParc').value, vePart = +$('vePart').value/100, veKw = +$('veKw').value;
+  const pacParc = +$('pacParc').value, pacKw = +$('pacKw').value, pacSim = +$('pacSim').value/100;
+  const base = +$('base').value, dc = +$('dc').value;
+  const veGw = veParc * vePart * veKw / 2;   // recharge étalée sur 2 h (18 h-20 h)
+  const veGw1h = veParc * vePart * veKw;     // si tout le monde branche à 19 h pile
+  const pacGw = pacParc * pacKw * pacSim;
+  const tot = base + dc + veGw + pacGw;
+  const rows = [
+    ['Consommation « historique »', base, 'Le record de 2012 (102,1 GW) comme point de départ.'],
+    ['Centres de données', dc, 'RTE médiane 2050 : ~7 GW raccordés au réseau de transport (jusqu\'à 13 GW en réindustrialisation).'],
+    ['Recharge VE sur 18 h-20 h', veGw, fmt(veParc) + ' M de VE × ' + nf(vePart*100) + ' % × ' + fmt(veKw) + ' kW ÷ 2 h.'],
+    ['PAC par grand froid', pacGw, fmt(pacParc) + ' M de logements × ' + fmt(pacKw) + ' kW × simultanéité ' + nf(pacSim*100) + ' %.']
+  ];
+  $('res').innerHTML = rows.map(([l,v,h]) => '<div class="row"><h3>' + l + '</h3><div class="v">+ ' + fmt(v) + ' GW</div><p class="how">' + h + '</p></div>').join('') +
+    '<div class="row"><h3><strong>Pointe totale à couvrir</strong></h3><div class="v" style="color:var(--warn)">' + fmt(tot) + ' GW</div><p class="how">' +
+    'Si tout le monde branche à 19 h pile (fenêtre d\'1 h au lieu de 2 h) : ' + fmt(tot - veGw + veGw1h) + ' GW. ' +
+    'Le record historique est de 102,1 GW ; le plan PCF anticipe une pointe de 160 GW en 2050.</p></div>';
+  $('tbl').innerHTML = '<tr><th>Scénario 2050</th><th>Nucléaire</th><th>Éolien en mer</th><th>Hydraulique</th><th>STEP</th><th>Batteries</th><th>Thermique</th><th>VE pilotés</th></tr>' +
+    DEFS.map(d => '<tr><td>' + d.sc + '</td><td class="n">' + (d.nuc ? fmt(d.nuc) + ' GW' : '—') + '</td><td class="n">' + (d.enm ? fmt(d.enm) + ' GW' : '—') + '</td><td class="n">' + fmt(d.hyd) + ' GW</td><td class="n">' + (d.step ? fmt(d.step) + ' GW' : '—') + '</td><td class="n">' + (d.bat ? fmt(d.bat) + ' GW' : '—') + '</td><td class="n">' + fmt(d.therm) + ' GW</td><td class="n">' + d.v2g + '</td></tr>').join('');
+}
+['veParc','vePart','veKw','pacParc','pacKw','pacSim','base','dc'].forEach(id => $(id).oninput = calc);
+calc();
+</script>
+</body>
+</html>
