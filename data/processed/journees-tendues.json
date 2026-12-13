@@ -1,0 +1,1446 @@
+{
+ "source": "RTE, éCO2mix consolidé via ODRÉ (Licence Ouverte 2.0)",
+ "note": "Journées de pointe hivernale : les 3 jours les plus chargés par hiver.",
+ "jours": [
+  {
+   "date": "2021-01-07",
+   "pointe_gw": 86.9,
+   "eolien_a_la_pointe_gw": 1.3,
+   "solaire_a_la_pointe_gw": 0.0,
+   "heures": [
+    {
+     "heure": "17:00",
+     "consommation": 83.7,
+     "nucleaire": 52.0,
+     "hydraulique": 17.0,
+     "eolien": 1.1,
+     "solaire": 0.0,
+     "thermique": 11.3
+    },
+    {
+     "heure": "17:30",
+     "consommation": 85.0,
+     "nucleaire": 52.0,
+     "hydraulique": 17.1,
+     "eolien": 1.3,
+     "solaire": 0.0,
+     "thermique": 11.6
+    },
+    {
+     "heure": "18:00",
+     "consommation": 86.9,
+     "nucleaire": 52.0,
+     "hydraulique": 17.9,
+     "eolien": 1.3,
+     "solaire": 0.0,
+     "thermique": 12.2
+    },
+    {
+     "heure": "18:30",
+     "consommation": 86.2,
+     "nucleaire": 52.0,
+     "hydraulique": 17.6,
+     "eolien": 1.4,
+     "solaire": 0.0,
+     "thermique": 12.2
+    },
+    {
+     "heure": "19:00",
+     "consommation": 83.7,
+     "nucleaire": 52.0,
+     "hydraulique": 16.2,
+     "eolien": 1.4,
+     "solaire": 0.0,
+     "thermique": 11.4
+    },
+    {
+     "heure": "19:30",
+     "consommation": 81.0,
+     "nucleaire": 52.0,
+     "hydraulique": 14.3,
+     "eolien": 1.4,
+     "solaire": 0.0,
+     "thermique": 11.0
+    },
+    {
+     "heure": "20:00",
+     "consommation": 78.9,
+     "nucleaire": 52.0,
+     "hydraulique": 12.3,
+     "eolien": 1.5,
+     "solaire": 0.0,
+     "thermique": 10.9
+    },
+    {
+     "heure": "20:30",
+     "consommation": 76.9,
+     "nucleaire": 52.0,
+     "hydraulique": 10.9,
+     "eolien": 1.5,
+     "solaire": 0.0,
+     "thermique": 11.0
+    }
+   ]
+  },
+  {
+   "date": "2021-01-08",
+   "pointe_gw": 86.8,
+   "eolien_a_la_pointe_gw": 0.9,
+   "solaire_a_la_pointe_gw": 0.6,
+   "heures": [
+    {
+     "heure": "17:00",
+     "consommation": 82.1,
+     "nucleaire": 51.9,
+     "hydraulique": 15.0,
+     "eolien": 0.7,
+     "solaire": 0.0,
+     "thermique": 11.8
+    },
+    {
+     "heure": "17:30",
+     "consommation": 83.3,
+     "nucleaire": 51.9,
+     "hydraulique": 15.8,
+     "eolien": 0.7,
+     "solaire": 0.0,
+     "thermique": 11.4
+    },
+    {
+     "heure": "18:00",
+     "consommation": 84.5,
+     "nucleaire": 52.0,
+     "hydraulique": 16.8,
+     "eolien": 0.8,
+     "solaire": 0.0,
+     "thermique": 11.3
+    },
+    {
+     "heure": "18:30",
+     "consommation": 84.0,
+     "nucleaire": 52.0,
+     "hydraulique": 17.2,
+     "eolien": 0.9,
+     "solaire": 0.0,
+     "thermique": 11.4
+    },
+    {
+     "heure": "19:00",
+     "consommation": 82.6,
+     "nucleaire": 52.0,
+     "hydraulique": 16.2,
+     "eolien": 0.9,
+     "solaire": 0.0,
+     "thermique": 11.2
+    },
+    {
+     "heure": "19:30",
+     "consommation": 80.2,
+     "nucleaire": 52.0,
+     "hydraulique": 14.4,
+     "eolien": 0.9,
+     "solaire": 0.0,
+     "thermique": 11.2
+    },
+    {
+     "heure": "20:00",
+     "consommation": 78.3,
+     "nucleaire": 52.0,
+     "hydraulique": 12.4,
+     "eolien": 0.9,
+     "solaire": 0.0,
+     "thermique": 10.8
+    },
+    {
+     "heure": "20:30",
+     "consommation": 76.6,
+     "nucleaire": 52.0,
+     "hydraulique": 11.7,
+     "eolien": 0.9,
+     "solaire": 0.0,
+     "thermique": 10.6
+    }
+   ]
+  },
+  {
+   "date": "2021-01-11",
+   "pointe_gw": 88.4,
+   "eolien_a_la_pointe_gw": 6.7,
+   "solaire_a_la_pointe_gw": 0.0,
+   "heures": [
+    {
+     "heure": "17:00",
+     "consommation": 85.0,
+     "nucleaire": 51.9,
+     "hydraulique": 14.4,
+     "eolien": 6.3,
+     "solaire": 0.0,
+     "thermique": 11.0
+    },
+    {
+     "heure": "17:30",
+     "consommation": 87.0,
+     "nucleaire": 51.9,
+     "hydraulique": 15.5,
+     "eolien": 6.4,
+     "solaire": 0.0,
+     "thermique": 11.3
+    },
+    {
+     "heure": "18:00",
+     "consommation": 88.4,
+     "nucleaire": 51.9,
+     "hydraulique": 16.3,
+     "eolien": 6.7,
+     "solaire": 0.0,
+     "thermique": 11.3
+    },
+    {
+     "heure": "18:30",
+     "consommation": 87.3,
+     "nucleaire": 51.9,
+     "hydraulique": 16.4,
+     "eolien": 7.0,
+     "solaire": 0.0,
+     "thermique": 11.2
+    },
+    {
+     "heure": "19:00",
+     "consommation": 85.0,
+     "nucleaire": 51.9,
+     "hydraulique": 14.7,
+     "eolien": 7.3,
+     "solaire": 0.0,
+     "thermique": 10.9
+    },
+    {
+     "heure": "19:30",
+     "consommation": 82.2,
+     "nucleaire": 51.9,
+     "hydraulique": 13.4,
+     "eolien": 7.5,
+     "solaire": 0.0,
+     "thermique": 10.8
+    },
+    {
+     "heure": "20:00",
+     "consommation": 79.8,
+     "nucleaire": 51.9,
+     "hydraulique": 11.7,
+     "eolien": 7.8,
+     "solaire": 0.0,
+     "thermique": 10.4
+    },
+    {
+     "heure": "20:30",
+     "consommation": 77.7,
+     "nucleaire": 51.9,
+     "hydraulique": 9.8,
+     "eolien": 8.2,
+     "solaire": 0.0,
+     "thermique": 10.7
+    }
+   ]
+  },
+  {
+   "date": "2022-01-14",
+   "pointe_gw": 87.0,
+   "eolien_a_la_pointe_gw": 0.8,
+   "solaire_a_la_pointe_gw": 1.1,
+   "heures": [
+    {
+     "heure": "17:00",
+     "consommation": 78.4,
+     "nucleaire": 48.5,
+     "hydraulique": 13.9,
+     "eolien": 0.4,
+     "solaire": 0.0,
+     "thermique": 10.7
+    },
+    {
+     "heure": "17:30",
+     "consommation": 80.6,
+     "nucleaire": 48.5,
+     "hydraulique": 14.8,
+     "eolien": 0.4,
+     "solaire": 0.0,
+     "thermique": 10.8
+    },
+    {
+     "heure": "18:00",
+     "consommation": 82.2,
+     "nucleaire": 48.5,
+     "hydraulique": 15.9,
+     "eolien": 0.5,
+     "solaire": 0.0,
+     "thermique": 10.7
+    },
+    {
+     "heure": "18:30",
+     "consommation": 81.7,
+     "nucleaire": 48.5,
+     "hydraulique": 14.8,
+     "eolien": 0.5,
+     "solaire": 0.0,
+     "thermique": 10.7
+    },
+    {
+     "heure": "19:00",
+     "consommation": 80.4,
+     "nucleaire": 48.5,
+     "hydraulique": 13.9,
+     "eolien": 0.5,
+     "solaire": 0.0,
+     "thermique": 10.6
+    },
+    {
+     "heure": "19:30",
+     "consommation": 78.5,
+     "nucleaire": 48.5,
+     "hydraulique": 11.7,
+     "eolien": 0.5,
+     "solaire": 0.0,
+     "thermique": 10.6
+    },
+    {
+     "heure": "20:00",
+     "consommation": 76.7,
+     "nucleaire": 48.5,
+     "hydraulique": 9.9,
+     "eolien": 0.5,
+     "solaire": 0.0,
+     "thermique": 10.5
+    },
+    {
+     "heure": "20:30",
+     "consommation": 75.1,
+     "nucleaire": 48.6,
+     "hydraulique": 9.0,
+     "eolien": 0.5,
+     "solaire": 0.0,
+     "thermique": 10.5
+    }
+   ]
+  },
+  {
+   "date": "2022-01-25",
+   "pointe_gw": 85.7,
+   "eolien_a_la_pointe_gw": 0.3,
+   "solaire_a_la_pointe_gw": 0.4,
+   "heures": [
+    {
+     "heure": "17:00",
+     "consommation": 79.5,
+     "nucleaire": 49.6,
+     "hydraulique": 14.2,
+     "eolien": 0.2,
+     "solaire": 0.0,
+     "thermique": 12.6
+    },
+    {
+     "heure": "17:30",
+     "consommation": 82.3,
+     "nucleaire": 49.6,
+     "hydraulique": 14.2,
+     "eolien": 0.2,
+     "solaire": 0.0,
+     "thermique": 12.6
+    },
+    {
+     "heure": "18:00",
+     "consommation": 84.0,
+     "nucleaire": 49.6,
+     "hydraulique": 15.4,
+     "eolien": 0.2,
+     "solaire": 0.0,
+     "thermique": 12.7
+    },
+    {
+     "heure": "18:30",
+     "consommation": 83.5,
+     "nucleaire": 49.6,
+     "hydraulique": 15.4,
+     "eolien": 0.2,
+     "solaire": 0.0,
+     "thermique": 12.7
+    },
+    {
+     "heure": "19:00",
+     "consommation": 81.8,
+     "nucleaire": 49.6,
+     "hydraulique": 14.2,
+     "eolien": 0.2,
+     "solaire": 0.0,
+     "thermique": 12.3
+    },
+    {
+     "heure": "19:30",
+     "consommation": 79.9,
+     "nucleaire": 49.6,
+     "hydraulique": 13.2,
+     "eolien": 0.3,
+     "solaire": 0.0,
+     "thermique": 12.2
+    },
+    {
+     "heure": "20:00",
+     "consommation": 77.7,
+     "nucleaire": 49.6,
+     "hydraulique": 10.9,
+     "eolien": 0.3,
+     "solaire": 0.0,
+     "thermique": 12.1
+    },
+    {
+     "heure": "20:30",
+     "consommation": 75.9,
+     "nucleaire": 49.6,
+     "hydraulique": 9.3,
+     "eolien": 0.3,
+     "solaire": 0.0,
+     "thermique": 11.4
+    }
+   ]
+  },
+  {
+   "date": "2022-01-26",
+   "pointe_gw": 85.7,
+   "eolien_a_la_pointe_gw": 0.6,
+   "solaire_a_la_pointe_gw": 4.7,
+   "heures": [
+    {
+     "heure": "17:00",
+     "consommation": 80.9,
+     "nucleaire": 49.6,
+     "hydraulique": 13.7,
+     "eolien": 1.0,
+     "solaire": 0.0,
+     "thermique": 10.4
+    },
+    {
+     "heure": "17:30",
+     "consommation": 83.5,
+     "nucleaire": 49.6,
+     "hydraulique": 14.8,
+     "eolien": 1.1,
+     "solaire": 0.0,
+     "thermique": 11.0
+    },
+    {
+     "heure": "18:00",
+     "consommation": 85.4,
+     "nucleaire": 49.6,
+     "hydraulique": 16.2,
+     "eolien": 1.2,
+     "solaire": 0.0,
+     "thermique": 11.5
+    },
+    {
+     "heure": "18:30",
+     "consommation": 84.7,
+     "nucleaire": 49.6,
+     "hydraulique": 15.4,
+     "eolien": 1.2,
+     "solaire": 0.0,
+     "thermique": 11.7
+    },
+    {
+     "heure": "19:00",
+     "consommation": 82.8,
+     "nucleaire": 49.6,
+     "hydraulique": 12.8,
+     "eolien": 1.3,
+     "solaire": 0.0,
+     "thermique": 11.7
+    },
+    {
+     "heure": "19:30",
+     "consommation": 80.5,
+     "nucleaire": 49.6,
+     "hydraulique": 10.5,
+     "eolien": 1.3,
+     "solaire": 0.0,
+     "thermique": 11.5
+    },
+    {
+     "heure": "20:00",
+     "consommation": 78.3,
+     "nucleaire": 49.6,
+     "hydraulique": 9.4,
+     "eolien": 1.4,
+     "solaire": 0.0,
+     "thermique": 10.0
+    },
+    {
+     "heure": "20:30",
+     "consommation": 76.4,
+     "nucleaire": 49.6,
+     "hydraulique": 7.9,
+     "eolien": 1.5,
+     "solaire": 0.0,
+     "thermique": 9.8
+    }
+   ]
+  },
+  {
+   "date": "2022-12-12",
+   "pointe_gw": 84.3,
+   "eolien_a_la_pointe_gw": 5.8,
+   "solaire_a_la_pointe_gw": 0.0,
+   "heures": [
+    {
+     "heure": "17:00",
+     "consommation": 82.0,
+     "nucleaire": 41.3,
+     "hydraulique": 15.9,
+     "eolien": 5.1,
+     "solaire": 0.0,
+     "thermique": 13.6
+    },
+    {
+     "heure": "17:30",
+     "consommation": 82.8,
+     "nucleaire": 41.3,
+     "hydraulique": 15.8,
+     "eolien": 5.5,
+     "solaire": 0.0,
+     "thermique": 13.8
+    },
+    {
+     "heure": "18:00",
+     "consommation": 84.3,
+     "nucleaire": 41.3,
+     "hydraulique": 16.5,
+     "eolien": 5.8,
+     "solaire": 0.0,
+     "thermique": 13.9
+    },
+    {
+     "heure": "18:30",
+     "consommation": 84.0,
+     "nucleaire": 41.3,
+     "hydraulique": 16.1,
+     "eolien": 6.0,
+     "solaire": 0.0,
+     "thermique": 13.5
+    },
+    {
+     "heure": "19:00",
+     "consommation": 82.2,
+     "nucleaire": 41.3,
+     "hydraulique": 14.1,
+     "eolien": 6.1,
+     "solaire": 0.0,
+     "thermique": 13.5
+    },
+    {
+     "heure": "19:30",
+     "consommation": 79.7,
+     "nucleaire": 41.3,
+     "hydraulique": 11.2,
+     "eolien": 6.3,
+     "solaire": 0.0,
+     "thermique": 13.4
+    },
+    {
+     "heure": "20:00",
+     "consommation": 77.4,
+     "nucleaire": 41.3,
+     "hydraulique": 8.7,
+     "eolien": 6.4,
+     "solaire": 0.0,
+     "thermique": 13.4
+    },
+    {
+     "heure": "20:30",
+     "consommation": 75.4,
+     "nucleaire": 41.3,
+     "hydraulique": 6.7,
+     "eolien": 6.4,
+     "solaire": 0.0,
+     "thermique": 12.8
+    }
+   ]
+  },
+  {
+   "date": "2023-01-23",
+   "pointe_gw": 83.8,
+   "eolien_a_la_pointe_gw": 8.2,
+   "solaire_a_la_pointe_gw": 0.0,
+   "heures": [
+    {
+     "heure": "17:00",
+     "consommation": 79.7,
+     "nucleaire": 42.5,
+     "hydraulique": 14.5,
+     "eolien": 8.5,
+     "solaire": 0.0,
+     "thermique": 10.8
+    },
+    {
+     "heure": "17:30",
+     "consommation": 81.9,
+     "nucleaire": 42.5,
+     "hydraulique": 14.6,
+     "eolien": 8.5,
+     "solaire": 0.0,
+     "thermique": 11.1
+    },
+    {
+     "heure": "18:00",
+     "consommation": 83.8,
+     "nucleaire": 42.5,
+     "hydraulique": 16.3,
+     "eolien": 8.2,
+     "solaire": 0.0,
+     "thermique": 11.4
+    },
+    {
+     "heure": "18:30",
+     "consommation": 82.7,
+     "nucleaire": 42.6,
+     "hydraulique": 16.3,
+     "eolien": 8.1,
+     "solaire": 0.0,
+     "thermique": 11.5
+    },
+    {
+     "heure": "19:00",
+     "consommation": 80.4,
+     "nucleaire": 42.6,
+     "hydraulique": 14.4,
+     "eolien": 8.1,
+     "solaire": 0.0,
+     "thermique": 11.4
+    },
+    {
+     "heure": "19:30",
+     "consommation": 78.2,
+     "nucleaire": 42.6,
+     "hydraulique": 13.4,
+     "eolien": 8.1,
+     "solaire": 0.0,
+     "thermique": 11.7
+    },
+    {
+     "heure": "20:00",
+     "consommation": 75.6,
+     "nucleaire": 42.6,
+     "hydraulique": 12.0,
+     "eolien": 7.9,
+     "solaire": 0.0,
+     "thermique": 11.8
+    },
+    {
+     "heure": "20:30",
+     "consommation": 73.6,
+     "nucleaire": 42.7,
+     "hydraulique": 10.2,
+     "eolien": 7.9,
+     "solaire": 0.0,
+     "thermique": 11.8
+    }
+   ]
+  },
+  {
+   "date": "2023-01-25",
+   "pointe_gw": 83.3,
+   "eolien_a_la_pointe_gw": 1.7,
+   "solaire_a_la_pointe_gw": 0.0,
+   "heures": [
+    {
+     "heure": "17:00",
+     "consommation": 79.3,
+     "nucleaire": 43.1,
+     "hydraulique": 14.8,
+     "eolien": 1.8,
+     "solaire": 0.0,
+     "thermique": 12.8
+    },
+    {
+     "heure": "17:30",
+     "consommation": 81.5,
+     "nucleaire": 43.1,
+     "hydraulique": 15.0,
+     "eolien": 1.6,
+     "solaire": 0.0,
+     "thermique": 12.6
+    },
+    {
+     "heure": "18:00",
+     "consommation": 83.3,
+     "nucleaire": 43.1,
+     "hydraulique": 16.3,
+     "eolien": 1.7,
+     "solaire": 0.0,
+     "thermique": 12.8
+    },
+    {
+     "heure": "18:30",
+     "consommation": 82.5,
+     "nucleaire": 43.3,
+     "hydraulique": 15.5,
+     "eolien": 1.8,
+     "solaire": 0.0,
+     "thermique": 12.7
+    },
+    {
+     "heure": "19:00",
+     "consommation": 80.5,
+     "nucleaire": 43.4,
+     "hydraulique": 13.5,
+     "eolien": 1.7,
+     "solaire": 0.0,
+     "thermique": 12.7
+    },
+    {
+     "heure": "19:30",
+     "consommation": 78.2,
+     "nucleaire": 43.4,
+     "hydraulique": 11.6,
+     "eolien": 1.6,
+     "solaire": 0.0,
+     "thermique": 12.4
+    },
+    {
+     "heure": "20:00",
+     "consommation": 76.0,
+     "nucleaire": 43.4,
+     "hydraulique": 10.9,
+     "eolien": 1.5,
+     "solaire": 0.0,
+     "thermique": 11.3
+    },
+    {
+     "heure": "20:30",
+     "consommation": 74.2,
+     "nucleaire": 43.1,
+     "hydraulique": 10.7,
+     "eolien": 1.3,
+     "solaire": 0.0,
+     "thermique": 10.6
+    }
+   ]
+  },
+  {
+   "date": "2024-01-09",
+   "pointe_gw": 85.3,
+   "eolien_a_la_pointe_gw": 3.7,
+   "solaire_a_la_pointe_gw": 0.0,
+   "heures": [
+    {
+     "heure": "17:00",
+     "consommation": 81.6,
+     "nucleaire": 50.1,
+     "hydraulique": 16.8,
+     "eolien": 3.5,
+     "solaire": 0.0,
+     "thermique": 8.8
+    },
+    {
+     "heure": "17:30",
+     "consommation": 83.4,
+     "nucleaire": 50.1,
+     "hydraulique": 17.0,
+     "eolien": 3.6,
+     "solaire": 0.0,
+     "thermique": 8.9
+    },
+    {
+     "heure": "18:00",
+     "consommation": 85.0,
+     "nucleaire": 50.1,
+     "hydraulique": 17.4,
+     "eolien": 3.7,
+     "solaire": 0.0,
+     "thermique": 9.8
+    },
+    {
+     "heure": "18:30",
+     "consommation": 85.3,
+     "nucleaire": 50.2,
+     "hydraulique": 16.7,
+     "eolien": 3.7,
+     "solaire": 0.0,
+     "thermique": 10.1
+    },
+    {
+     "heure": "19:00",
+     "consommation": 83.9,
+     "nucleaire": 50.3,
+     "hydraulique": 15.3,
+     "eolien": 3.7,
+     "solaire": 0.0,
+     "thermique": 10.0
+    },
+    {
+     "heure": "19:30",
+     "consommation": 81.9,
+     "nucleaire": 50.5,
+     "hydraulique": 15.2,
+     "eolien": 3.7,
+     "solaire": 0.0,
+     "thermique": 9.8
+    },
+    {
+     "heure": "20:00",
+     "consommation": 79.7,
+     "nucleaire": 50.7,
+     "hydraulique": 13.5,
+     "eolien": 3.5,
+     "solaire": 0.0,
+     "thermique": 9.7
+    },
+    {
+     "heure": "20:30",
+     "consommation": 77.7,
+     "nucleaire": 50.7,
+     "hydraulique": 12.4,
+     "eolien": 3.2,
+     "solaire": 0.0,
+     "thermique": 9.7
+    }
+   ]
+  },
+  {
+   "date": "2024-01-10",
+   "pointe_gw": 85.4,
+   "eolien_a_la_pointe_gw": 3.6,
+   "solaire_a_la_pointe_gw": 0.0,
+   "heures": [
+    {
+     "heure": "17:00",
+     "consommation": 81.9,
+     "nucleaire": 50.9,
+     "hydraulique": 16.6,
+     "eolien": 2.8,
+     "solaire": 0.0,
+     "thermique": 9.7
+    },
+    {
+     "heure": "17:30",
+     "consommation": 83.7,
+     "nucleaire": 50.7,
+     "hydraulique": 16.2,
+     "eolien": 3.1,
+     "solaire": 0.0,
+     "thermique": 10.1
+    },
+    {
+     "heure": "18:00",
+     "consommation": 85.3,
+     "nucleaire": 50.8,
+     "hydraulique": 16.7,
+     "eolien": 3.3,
+     "solaire": 0.0,
+     "thermique": 10.0
+    },
+    {
+     "heure": "18:30",
+     "consommation": 85.4,
+     "nucleaire": 50.8,
+     "hydraulique": 16.8,
+     "eolien": 3.6,
+     "solaire": 0.0,
+     "thermique": 10.1
+    },
+    {
+     "heure": "19:00",
+     "consommation": 83.6,
+     "nucleaire": 50.8,
+     "hydraulique": 15.7,
+     "eolien": 3.9,
+     "solaire": 0.0,
+     "thermique": 10.1
+    },
+    {
+     "heure": "19:30",
+     "consommation": 81.3,
+     "nucleaire": 50.9,
+     "hydraulique": 14.8,
+     "eolien": 4.0,
+     "solaire": 0.0,
+     "thermique": 10.0
+    },
+    {
+     "heure": "20:00",
+     "consommation": 79.0,
+     "nucleaire": 50.8,
+     "hydraulique": 13.6,
+     "eolien": 4.2,
+     "solaire": 0.0,
+     "thermique": 9.7
+    },
+    {
+     "heure": "20:30",
+     "consommation": 77.1,
+     "nucleaire": 50.8,
+     "hydraulique": 12.5,
+     "eolien": 4.3,
+     "solaire": 0.0,
+     "thermique": 9.7
+    }
+   ]
+  },
+  {
+   "date": "2024-01-11",
+   "pointe_gw": 83.6,
+   "eolien_a_la_pointe_gw": 6.8,
+   "solaire_a_la_pointe_gw": 0.9,
+   "heures": [
+    {
+     "heure": "17:00",
+     "consommation": 78.8,
+     "nucleaire": 50.2,
+     "hydraulique": 14.2,
+     "eolien": 10.1,
+     "solaire": 0.0,
+     "thermique": 9.5
+    },
+    {
+     "heure": "17:30",
+     "consommation": 80.9,
+     "nucleaire": 50.0,
+     "hydraulique": 14.0,
+     "eolien": 10.5,
+     "solaire": 0.0,
+     "thermique": 9.6
+    },
+    {
+     "heure": "18:00",
+     "consommation": 82.7,
+     "nucleaire": 49.7,
+     "hydraulique": 14.9,
+     "eolien": 10.7,
+     "solaire": 0.0,
+     "thermique": 9.6
+    },
+    {
+     "heure": "18:30",
+     "consommation": 83.1,
+     "nucleaire": 49.5,
+     "hydraulique": 15.4,
+     "eolien": 10.6,
+     "solaire": 0.0,
+     "thermique": 9.6
+    },
+    {
+     "heure": "19:00",
+     "consommation": 81.7,
+     "nucleaire": 49.3,
+     "hydraulique": 15.1,
+     "eolien": 10.4,
+     "solaire": 0.0,
+     "thermique": 9.6
+    },
+    {
+     "heure": "19:30",
+     "consommation": 79.8,
+     "nucleaire": 49.3,
+     "hydraulique": 15.8,
+     "eolien": 9.7,
+     "solaire": 0.0,
+     "thermique": 9.5
+    },
+    {
+     "heure": "20:00",
+     "consommation": 77.7,
+     "nucleaire": 49.3,
+     "hydraulique": 14.8,
+     "eolien": 9.2,
+     "solaire": 0.0,
+     "thermique": 9.3
+    },
+    {
+     "heure": "20:30",
+     "consommation": 76.1,
+     "nucleaire": 49.4,
+     "hydraulique": 14.3,
+     "eolien": 8.5,
+     "solaire": 0.0,
+     "thermique": 9.4
+    }
+   ]
+  },
+  {
+   "date": "2025-01-14",
+   "pointe_gw": 87.7,
+   "eolien_a_la_pointe_gw": 2.2,
+   "solaire_a_la_pointe_gw": 0.4,
+   "heures": [
+    {
+     "heure": "17:00",
+     "consommation": 78.6,
+     "nucleaire": 54.4,
+     "hydraulique": 15.9,
+     "eolien": 1.8,
+     "solaire": 0.0,
+     "thermique": 8.3
+    },
+    {
+     "heure": "17:30",
+     "consommation": 81.3,
+     "nucleaire": 54.4,
+     "hydraulique": 15.9,
+     "eolien": 2.2,
+     "solaire": 0.0,
+     "thermique": 8.9
+    },
+    {
+     "heure": "18:00",
+     "consommation": 83.6,
+     "nucleaire": 54.4,
+     "hydraulique": 17.1,
+     "eolien": 2.5,
+     "solaire": 0.0,
+     "thermique": 9.0
+    },
+    {
+     "heure": "18:30",
+     "consommation": 84.3,
+     "nucleaire": 54.4,
+     "hydraulique": 17.4,
+     "eolien": 2.5,
+     "solaire": 0.0,
+     "thermique": 9.0
+    },
+    {
+     "heure": "19:00",
+     "consommation": 83.2,
+     "nucleaire": 54.4,
+     "hydraulique": 16.8,
+     "eolien": 2.5,
+     "solaire": 0.0,
+     "thermique": 9.0
+    },
+    {
+     "heure": "19:30",
+     "consommation": 81.3,
+     "nucleaire": 54.4,
+     "hydraulique": 17.0,
+     "eolien": 2.5,
+     "solaire": 0.0,
+     "thermique": 9.2
+    },
+    {
+     "heure": "20:00",
+     "consommation": 79.2,
+     "nucleaire": 54.5,
+     "hydraulique": 15.3,
+     "eolien": 2.7,
+     "solaire": 0.0,
+     "thermique": 9.2
+    },
+    {
+     "heure": "20:30",
+     "consommation": 77.7,
+     "nucleaire": 54.6,
+     "hydraulique": 13.8,
+     "eolien": 2.9,
+     "solaire": 0.0,
+     "thermique": 9.1
+    }
+   ]
+  },
+  {
+   "date": "2025-01-15",
+   "pointe_gw": 84.4,
+   "eolien_a_la_pointe_gw": 2.9,
+   "solaire_a_la_pointe_gw": 1.3,
+   "heures": [
+    {
+     "heure": "17:00",
+     "consommation": 77.2,
+     "nucleaire": 55.4,
+     "hydraulique": 16.8,
+     "eolien": 3.1,
+     "solaire": 0.0,
+     "thermique": 8.7
+    },
+    {
+     "heure": "17:30",
+     "consommation": 79.4,
+     "nucleaire": 55.4,
+     "hydraulique": 16.1,
+     "eolien": 3.3,
+     "solaire": 0.0,
+     "thermique": 8.6
+    },
+    {
+     "heure": "18:00",
+     "consommation": 81.2,
+     "nucleaire": 55.3,
+     "hydraulique": 16.8,
+     "eolien": 3.5,
+     "solaire": 0.0,
+     "thermique": 8.7
+    },
+    {
+     "heure": "18:30",
+     "consommation": 81.3,
+     "nucleaire": 55.3,
+     "hydraulique": 16.9,
+     "eolien": 3.5,
+     "solaire": 0.0,
+     "thermique": 9.1
+    },
+    {
+     "heure": "19:00",
+     "consommation": 79.7,
+     "nucleaire": 55.2,
+     "hydraulique": 15.9,
+     "eolien": 3.7,
+     "solaire": 0.0,
+     "thermique": 8.9
+    },
+    {
+     "heure": "19:30",
+     "consommation": 77.6,
+     "nucleaire": 55.3,
+     "hydraulique": 16.1,
+     "eolien": 3.8,
+     "solaire": 0.0,
+     "thermique": 9.0
+    },
+    {
+     "heure": "20:00",
+     "consommation": 75.3,
+     "nucleaire": 55.4,
+     "hydraulique": 14.3,
+     "eolien": 3.8,
+     "solaire": 0.0,
+     "thermique": 8.6
+    },
+    {
+     "heure": "20:30",
+     "consommation": 73.4,
+     "nucleaire": 55.4,
+     "hydraulique": 13.5,
+     "eolien": 3.8,
+     "solaire": 0.0,
+     "thermique": 8.5
+    }
+   ]
+  },
+  {
+   "date": "2025-01-17",
+   "pointe_gw": 83.2,
+   "eolien_a_la_pointe_gw": 0.7,
+   "solaire_a_la_pointe_gw": 1.3,
+   "heures": [
+    {
+     "heure": "17:00",
+     "consommation": 75.3,
+     "nucleaire": 56.0,
+     "hydraulique": 16.1,
+     "eolien": 0.9,
+     "solaire": 0.0,
+     "thermique": 8.5
+    },
+    {
+     "heure": "17:30",
+     "consommation": 77.5,
+     "nucleaire": 56.0,
+     "hydraulique": 16.0,
+     "eolien": 1.0,
+     "solaire": 0.0,
+     "thermique": 8.6
+    },
+    {
+     "heure": "18:00",
+     "consommation": 79.2,
+     "nucleaire": 56.0,
+     "hydraulique": 16.4,
+     "eolien": 1.2,
+     "solaire": 0.0,
+     "thermique": 8.6
+    },
+    {
+     "heure": "18:30",
+     "consommation": 79.2,
+     "nucleaire": 56.0,
+     "hydraulique": 17.0,
+     "eolien": 1.4,
+     "solaire": 0.0,
+     "thermique": 8.6
+    },
+    {
+     "heure": "19:00",
+     "consommation": 78.0,
+     "nucleaire": 56.0,
+     "hydraulique": 16.0,
+     "eolien": 1.4,
+     "solaire": 0.0,
+     "thermique": 8.7
+    },
+    {
+     "heure": "19:30",
+     "consommation": 76.5,
+     "nucleaire": 56.0,
+     "hydraulique": 15.7,
+     "eolien": 1.4,
+     "solaire": 0.0,
+     "thermique": 8.6
+    },
+    {
+     "heure": "20:00",
+     "consommation": 74.6,
+     "nucleaire": 56.0,
+     "hydraulique": 14.2,
+     "eolien": 1.5,
+     "solaire": 0.0,
+     "thermique": 8.5
+    },
+    {
+     "heure": "20:30",
+     "consommation": 73.3,
+     "nucleaire": 56.0,
+     "hydraulique": 13.3,
+     "eolien": 1.5,
+     "solaire": 0.0,
+     "thermique": 8.4
+    }
+   ]
+  },
+  {
+   "date": "2025-11-21",
+   "pointe_gw": 76.2,
+   "eolien_a_la_pointe_gw": 5.8,
+   "solaire_a_la_pointe_gw": 0.0,
+   "heures": [
+    {
+     "heure": "17:00",
+     "consommation": 73.4,
+     "nucleaire": 50.6,
+     "hydraulique": 13.9,
+     "eolien": 5.5,
+     "solaire": 0.0,
+     "thermique": 8.8
+    },
+    {
+     "heure": "17:30",
+     "consommation": 74.9,
+     "nucleaire": 50.6,
+     "hydraulique": 14.2,
+     "eolien": 5.7,
+     "solaire": 0.0,
+     "thermique": 8.8
+    },
+    {
+     "heure": "18:00",
+     "consommation": 76.2,
+     "nucleaire": 50.5,
+     "hydraulique": 14.6,
+     "eolien": 5.8,
+     "solaire": 0.0,
+     "thermique": 8.7
+    },
+    {
+     "heure": "18:30",
+     "consommation": 75.8,
+     "nucleaire": 50.7,
+     "hydraulique": 14.6,
+     "eolien": 5.7,
+     "solaire": 0.0,
+     "thermique": 8.8
+    },
+    {
+     "heure": "19:00",
+     "consommation": 74.7,
+     "nucleaire": 50.7,
+     "hydraulique": 14.5,
+     "eolien": 5.4,
+     "solaire": 0.0,
+     "thermique": 8.8
+    },
+    {
+     "heure": "19:30",
+     "consommation": 73.0,
+     "nucleaire": 50.7,
+     "hydraulique": 15.0,
+     "eolien": 5.1,
+     "solaire": 0.0,
+     "thermique": 8.9
+    },
+    {
+     "heure": "20:00",
+     "consommation": 71.3,
+     "nucleaire": 50.6,
+     "hydraulique": 14.3,
+     "eolien": 4.8,
+     "solaire": 0.0,
+     "thermique": 8.9
+    },
+    {
+     "heure": "20:30",
+     "consommation": 69.8,
+     "nucleaire": 50.6,
+     "hydraulique": 13.4,
+     "eolien": 4.4,
+     "solaire": 0.0,
+     "thermique": 8.8
+    }
+   ]
+  },
+  {
+   "date": "2025-12-30",
+   "pointe_gw": 75.7,
+   "eolien_a_la_pointe_gw": 10.7,
+   "solaire_a_la_pointe_gw": 0.0,
+   "heures": [
+    {
+     "heure": "17:00",
+     "consommation": 72.1,
+     "nucleaire": 55.9,
+     "hydraulique": 13.5,
+     "eolien": 10.2,
+     "solaire": 0.0,
+     "thermique": 6.5
+    },
+    {
+     "heure": "17:30",
+     "consommation": 73.9,
+     "nucleaire": 55.9,
+     "hydraulique": 14.1,
+     "eolien": 10.6,
+     "solaire": 0.0,
+     "thermique": 6.5
+    },
+    {
+     "heure": "18:00",
+     "consommation": 75.2,
+     "nucleaire": 56.0,
+     "hydraulique": 14.4,
+     "eolien": 10.7,
+     "solaire": 0.0,
+     "thermique": 6.6
+    },
+    {
+     "heure": "18:30",
+     "consommation": 75.7,
+     "nucleaire": 56.1,
+     "hydraulique": 14.8,
+     "eolien": 10.7,
+     "solaire": 0.0,
+     "thermique": 6.6
+    },
+    {
+     "heure": "19:00",
+     "consommation": 74.8,
+     "nucleaire": 56.1,
+     "hydraulique": 14.8,
+     "eolien": 10.6,
+     "solaire": 0.0,
+     "thermique": 6.6
+    },
+    {
+     "heure": "19:30",
+     "consommation": 73.4,
+     "nucleaire": 56.1,
+     "hydraulique": 14.1,
+     "eolien": 10.7,
+     "solaire": 0.0,
+     "thermique": 6.7
+    },
+    {
+     "heure": "20:00",
+     "consommation": 71.7,
+     "nucleaire": 56.1,
+     "hydraulique": 12.9,
+     "eolien": 10.5,
+     "solaire": 0.0,
+     "thermique": 6.7
+    },
+    {
+     "heure": "20:30",
+     "consommation": 70.5,
+     "nucleaire": 56.1,
+     "hydraulique": 11.9,
+     "eolien": 10.5,
+     "solaire": 0.0,
+     "thermique": 6.8
+    }
+   ]
+  },
+  {
+   "date": "2025-12-31",
+   "pointe_gw": 75.9,
+   "eolien_a_la_pointe_gw": 4.7,
+   "solaire_a_la_pointe_gw": 5.3,
+   "heures": [
+    {
+     "heure": "17:00",
+     "consommation": 72.4,
+     "nucleaire": 55.3,
+     "hydraulique": 13.6,
+     "eolien": 3.3,
+     "solaire": 0.0,
+     "thermique": 7.3
+    },
+    {
+     "heure": "17:30",
+     "consommation": 73.6,
+     "nucleaire": 55.3,
+     "hydraulique": 13.8,
+     "eolien": 3.5,
+     "solaire": 0.0,
+     "thermique": 7.4
+    },
+    {
+     "heure": "18:00",
+     "consommation": 74.1,
+     "nucleaire": 55.2,
+     "hydraulique": 13.7,
+     "eolien": 3.6,
+     "solaire": 0.0,
+     "thermique": 7.4
+    },
+    {
+     "heure": "18:30",
+     "consommation": 74.0,
+     "nucleaire": 55.3,
+     "hydraulique": 13.3,
+     "eolien": 3.7,
+     "solaire": 0.0,
+     "thermique": 7.4
+    },
+    {
+     "heure": "19:00",
+     "consommation": 72.8,
+     "nucleaire": 55.1,
+     "hydraulique": 10.8,
+     "eolien": 3.7,
+     "solaire": 0.0,
+     "thermique": 7.4
+    },
+    {
+     "heure": "19:30",
+     "consommation": 71.2,
+     "nucleaire": 55.2,
+     "hydraulique": 10.1,
+     "eolien": 3.5,
+     "solaire": 0.0,
+     "thermique": 7.3
+    },
+    {
+     "heure": "20:00",
+     "consommation": 69.8,
+     "nucleaire": 55.2,
+     "hydraulique": 8.4,
+     "eolien": 3.4,
+     "solaire": 0.0,
+     "thermique": 6.9
+    },
+    {
+     "heure": "20:30",
+     "consommation": 68.7,
+     "nucleaire": 55.2,
+     "hydraulique": 8.3,
+     "eolien": 3.4,
+     "solaire": 0.0,
+     "thermique": 5.8
+    }
+   ]
+  }
+ ]
+}
