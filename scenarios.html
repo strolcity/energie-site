@@ -39,6 +39,18 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--wind);outline-o
 .warn{border-left:4px solid var(--solar);padding:.2rem 0 .2rem 1rem;margin:1.5rem 0}
 .err{background:#fbeceb;border:1px solid var(--warn);padding:1rem;border-radius:.4rem}
 details{margin:.8rem 0}summary{font:700 1rem var(--sans);cursor:pointer}ul{max-width:64ch}
+select{font:1rem var(--sans);padding:.35rem .5rem;border:1px solid var(--line);border-radius:.35rem;background:#fff;color:var(--ink)}
+.duo{display:grid;gap:1rem;grid-template-columns:1fr}@media(min-width:900px){.duo{grid-template-columns:1fr 1fr}}
+.pw select{width:100%;margin-bottom:.7rem}
+.prow,.pscale{display:grid;grid-template-columns:6.8rem 1fr 5.6rem;gap:.5rem;align-items:center}
+.prow{margin:.4rem 0;font:500 .86rem var(--sans)}
+.pl i{display:inline-block;width:.65rem;height:.65rem;border-radius:2px;margin-right:.4rem;background:var(--c)}
+.pt{position:relative;height:1.4rem;background:repeating-linear-gradient(to right,transparent 0,transparent calc(25% - 1px),#e3e9e6 calc(25% - 1px),#e3e9e6 25%)}
+.pt b{position:absolute;left:0;top:0;bottom:0;background:#d3d9d6;border-radius:0 3px 3px 0}
+.pt u{position:absolute;left:0;top:24%;bottom:24%;border-radius:0 3px 3px 0}
+.pv{text-align:right;color:var(--muted);font-size:.78rem;white-space:nowrap}
+.pscale{font:400 .72rem var(--sans);color:var(--muted);margin-top:.2rem}.pscale div{display:flex;justify-content:space-between}
+@media(max-width:560px){.prow,.pscale{grid-template-columns:5.2rem 1fr 4.4rem}}
 footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line);color:var(--muted);font-size:.92rem}
 </style>
 <link rel="stylesheet" href="assets/site.css">
@@ -55,7 +67,12 @@ footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line);color:v
 
   <h2>Ce que chaque scénario produit</h2>
   <div class="panel chart"><canvas id="c2" role="img" aria-label="Production par filière et consommation, par scénario"></canvas></div>
-  <p class="note">Barres : production par filière. Trait noir : consommation.</p>
+  <p class="note">Barres : production par filière. Trait noir : consommation. Passez la souris sur un scénario pour voir, filière par filière, la production, la puissance installée et le facteur de charge.</p>
+
+  <h2>Puissance installée et production moyenne</h2>
+  <p>Pour chaque filière, la barre grise montre la puissance installée, la barre colorée ce que la filière produit <em>en moyenne</em> sur l’année. L’écart entre les deux, c’est le facteur de charge : un parc de panneaux solaires ne produit pas, en moyenne, sa puissance maximale. Choisissez deux scénarios à comparer.</p>
+  <div class="duo"><div class="panel pw" id="pwA"></div><div class="panel pw" id="pwB"></div></div>
+  <p class="note">Puissance moyenne = production annuelle ÷ 8 760 heures (soit TWh ÷ 8,76 pour obtenir des GW). Facteur de charge = puissance moyenne ÷ puissance installée. Une puissance moyenne n’est pas une puissance disponible à chaque instant : le soir d’hiver, le solaire produit zéro, quel que soit son parc. Une puissance non publiée est signalée ; pour le plan PCF, le gaz et les bioénergies ne sont pas précisés, et l’hydraulique est estimée.</p>
 
   <h2>Le tableau</h2>
   <div class="panel scroll"><table id="tbl"></table></div>
@@ -111,22 +128,26 @@ function buildScenarios(){
     prod:{nuc:val('nucleaire',last), hydro:val('hydraulique',last), wind:val('eolien',last), solar:val('solaire',last), bio:val('bioenergies',last),
           gas:val('gaz',last), coal:val('charbon',last), oil:val('fioul',last), marine:0, geo:0},
     cap:{nuc:g('nucleaire').parc_fin_mw[last]/1000, hydro:g('hydraulique').parc_fin_mw[last]/1000, wind:g('eolien').parc_fin_mw[last]/1000, solar:g('solaire').parc_fin_mw[last]/1000},
+    capc:{nuc:g('nucleaire').parc_fin_mw[last]/1000, hydro:g('hydraulique').parc_fin_mw[last]/1000, wind:g('eolien').parc_fin_mw[last]/1000, solar:g('solaire').parc_fin_mw[last]/1000, bio:g('bioenergies').parc_fin_mw[last]/1000, gas:g('gaz').parc_fin_mw[last]/1000, other:(g('charbon').parc_fin_mw[last] + g('fioul').parc_fin_mw[last])/1000},
     tags:{all:'mesuré'}, totTag:'mesuré'};
   const N = D.negawatt, i = N.annees.length - 1, p = k => N.production_twh[k][i];
   const neg = {id:'neg', label:N.label, gasRenew:true, conso:{v:N.consommation_electricite_twh[i], t:'publié'},
     prod:Object.fromEntries(FINE.map(k => [k, p(k)])),
-    cap:{nuc:0, hydro:N.puissance_2050_mw.hydro/1000, wind:N.puissance_2050_mw.wind/1000, solar:N.puissance_2050_mw.solar/1000}, tags:{all:'publié'}, totTag:'publié : ' + nf(N.production_totale_twh.at(-1))};
+    cap:{nuc:0, hydro:N.puissance_2050_mw.hydro/1000, wind:N.puissance_2050_mw.wind/1000, solar:N.puissance_2050_mw.solar/1000},
+    capc:{nuc:0, hydro:N.puissance_2050_mw.hydro/1000, wind:N.puissance_2050_mw.wind/1000, solar:N.puissance_2050_mw.solar/1000, bio:N.puissance_2050_mw.bio/1000, gas:N.puissance_2050_mw.gas/1000, other:(N.puissance_2050_mw.oil + N.puissance_2050_mw.marine + N.puissance_2050_mw.geo)/1000}, tags:{all:'publié'}, totTag:'publié : ' + nf(N.production_totale_twh.at(-1))};
   const C = D.pcf, cg = C.puissance_2050_gw, hydCap = g('hydraulique').parc_fin_mw[last]/1000 + cg.hydro_en_plus;
   const pcf = {id:'pcf', label:C.label + ' (estimé)', gasRenew:true, conso:{v:C.consommation_twh.at(-1).twh, t:'publié'},
     prod:{nuc:cg.nuc*H*inp('cf_nuc')/100, hydro:hydCap*H*inp('cf_hyd')/100, wind:(cg.wind_terrestre*inp('cf_won') + cg.wind_mer*inp('cf_woff'))*H/100,
           solar:C.production_solaire_2050_twh, bio:val('bioenergies',last), gas:0, coal:0, oil:0, marine:0, geo:0},
     cap:{nuc:cg.nuc, hydro:hydCap, wind:cg.wind_terrestre + cg.wind_mer, solar:cg.solar},
+    capc:{nuc:cg.nuc, hydro:hydCap, wind:cg.wind_terrestre + cg.wind_mer, solar:cg.solar, bio:null, gas:null, other:null},
     tags:{nuc:'estimé', hydro:'estimé', wind:'estimé', solar:'publié', bio:'supposé inchangé', gas:'non précisé', other:'non précisé', cap:'publié'}, totTag:'estimé'};
   const R = D.rte2026, T = R.production_totale_hypothese_twh;
   const rte = Object.entries(R.mix).map(([id,m]) => { const q = m.parts_production_2050_pct, c = m.puissance_2050_gw, tw = k => q[k]*T/100;
     return {id:'rte_' + id, label:m.label, gasRenew:true, conso:{v:R.consommation_electricite_twh.mediane['2050'], t:'publié (médiane)'},
       prod:{nuc:tw('nuc'), hydro:tw('hydro'), wind:tw('wind_on') + tw('wind_off'), solar:tw('solar'), bio:0, gas:tw('thermique'), coal:0, oil:0, marine:0, geo:0},
-      cap:{nuc:c.nuc, hydro:c.hydro, wind:c.wind_on + c.wind_off, solar:c.solar}, tags:{all:'estimé (part publiée)'}, totTag:'estimé : parts × ' + nf(T)}; });
+      cap:{nuc:c.nuc, hydro:c.hydro, wind:c.wind_on + c.wind_off, solar:c.solar},
+      capc:{nuc:c.nuc, hydro:c.hydro, wind:c.wind_on + c.wind_off, solar:c.solar, bio:null, gas:m.flexibilites_gw.thermique_neuf, other:null}, tags:{all:'estimé (part publiée)'}, totTag:'estimé : parts × ' + nf(T)}; });
   return [real, neg, pcf, ...rte];
 }
 const tagOf = (s,k) => (s.tags[k] || s.tags.all || '');
@@ -166,7 +187,26 @@ function render(){
     return cell(txt, nf(1000*lo/t) + (Math.abs(hi-lo)<0.05 ? '' : ' à ' + nf(1000*hi/t)) + ' g/kWh' + (s.id==='pcf' ? ', production estimée' : '')); });
   h += row('Terrain (production d’électricité)', s => cell(nf(land(s)) + ' km²', s.id==='pcf' ? 'production estimée' : ''));
   $('tbl').innerHTML = h;
-  drawCharts();
+  drawCharts(); drawPower();
+}
+
+let selA = 0, selB = 2;
+function powerPanel(el, idx, max, setter){
+  const sc = S[idx];
+  const rows = ORDER.map(([id,l,c,ks]) => {
+    const prod = ks.reduce((a,k) => a + (sc.prod[k]||0), 0), avg = prod/H, cap = sc.capc ? sc.capc[id] : null, known = cap !== null && cap !== undefined;
+    const cf = known && cap > 0 ? avg/cap : null;
+    const tip = l + ' : ' + (known ? nf(avg,1) + ' GW produits en moyenne pour ' + nf(cap,1) + ' GW installés' + (cf !== null ? ', soit un facteur de charge de ' + nf(100*cf) + ' %' : '') : nf(avg,1) + ' GW produits en moyenne ; puissance installée non publiée') + '. Production annuelle : ' + nf(prod) + ' TWh.';
+    const val = !known && avg < 0.05 ? '—' : nf(avg,1) + (known ? ' / ' + nf(cap,1) : '') + ' GW';
+    return '<div class="prow" title="' + tip + '"><span class="pl"><i style="--c:' + c + '"></i>' + l + '</span><span class="pt"><b style="width:' + (known ? 100*cap/max : 0) + '%"></b><u style="width:' + 100*avg/max + '%;background:' + c + '"></u></span><span class="pv">' + val + '</span></div>'; }).join('');
+  el.innerHTML = '<select aria-label="Scénario à afficher">' + S.map((x,i) => '<option value="' + i + '"' + (i === idx ? ' selected' : '') + '>' + x.label + '</option>').join('') + '</select>' +
+    '<div class="pscale"><span></span><div>' + [0,1,2,3,4].map(i => '<span>' + nf(max*i/4) + '</span>').join('') + '</div><span>GW</span></div>' + rows;
+  el.querySelector('select').onchange = e => { setter(+e.target.value); drawPower(); };
+}
+function drawPower(){
+  const mx = i => Math.max(...ORDER.map(([id,l,c,ks]) => Math.max(ks.reduce((a,k) => a + (S[i].prod[k]||0), 0)/H, (S[i].capc && S[i].capc[id]) || 0)));
+  const max = Math.max(25, Math.ceil(Math.max(mx(selA), mx(selB))/20)*20);
+  powerPanel($('pwA'), selA, max, v => { selA = v; }); powerPanel($('pwB'), selB, max, v => { selB = v; });
 }
 
 function drawCharts(){
@@ -174,7 +214,14 @@ function drawCharts(){
   const ds = ORDER.map(([id,l,c,ks]) => ({label:l, backgroundColor:c, stack:'p', order:2, data:S.map(s => Math.round(ks.reduce((a,k) => a + (s.prod[k]||0), 0)*10)/10)}));
   ds.push({type:'line', label:'Consommation', data:S.map(s => s.conso.v), showLine:false, pointStyle:'line', pointRadius:26, pointHoverRadius:26, borderWidth:4, borderColor:'#16231f', backgroundColor:'#16231f', order:1});
   const opt2 = {maintainAspectRatio:false, scales:{x:{stacked:true}, y:{stacked:true, title:{display:true,text:'TWh'}}},
-    plugins:{legend:{position:'bottom'}, tooltip:{callbacks:{label:c => c.dataset.label + ' : ' + nf(c.parsed.y) + ' TWh'}}}};
+    interaction:{mode:'index', intersect:false},
+    plugins:{legend:{position:'bottom'}, tooltip:{callbacks:{
+      title:items => S[items[0].dataIndex].label,
+      label:c => { const sc = S[c.dataIndex]; if(c.dataset.label === 'Consommation') return 'Consommation : ' + nf(sc.conso.v) + ' TWh';
+        const o = ORDER.find(x => x[1] === c.dataset.label), cap = sc.capc ? sc.capc[o[0]] : null, v = c.parsed.y;
+        const extra = cap === null || cap === undefined ? ' · puissance non publiée' : (cap > 0 ? ' · ' + nf(cap,1) + ' GW installés · facteur de charge ' + nf(100*v/(cap*H)) + ' %' : ' · aucune puissance installée');
+        return c.dataset.label + ' : ' + nf(v) + ' TWh' + extra; },
+      footer:items => 'Production totale : ' + nf(total(S[items[0].dataIndex])) + ' TWh'}}}};
   if(c2){ c2.data.labels = labels; c2.data.datasets = ds; c2.update(); } else c2 = new Chart('c2', {type:'bar', data:{labels, datasets:ds}, options:opt2});
 }
 

@@ -51,6 +51,14 @@ td input{width:6rem;font:1rem var(--sans);padding:.25rem .4rem;border:1px solid 
 .note{color:var(--muted);font-size:.9rem}
 .err{background:#fbeceb;border:1px solid var(--bad);padding:1rem;border-radius:.4rem}
 details{margin-top:1.2rem}summary{font:700 1rem var(--sans);cursor:pointer}
+[data-tip]{cursor:help}
+th[data-tip] .i{color:#3a4fb5;font-weight:700}
+#tip{position:fixed;z-index:200;max-width:23rem;background:#16231f;color:#f2f6f4;border-radius:.5rem;padding:.7rem .9rem;font:400 .85rem/1.5 var(--sans);box-shadow:0 6px 24px rgba(0,0,0,.35);pointer-events:none}
+#tip[hidden]{display:none}
+#tip b{display:block;font-size:.95rem;margin-bottom:.2rem}
+#tip p{margin:.3rem 0;max-width:none}
+#tip .f{border-top:1px solid rgba(255,255,255,.25);padding-top:.4rem;margin-top:.5rem}
+#tip .f span{display:block;font-weight:700;font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;color:#9fd6dd;margin-bottom:.15rem}
 footer{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
 </style>
 <link rel="stylesheet" href="assets/site.css">
@@ -83,7 +91,7 @@ footer{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--line);color
   </div>
 
   <h2 style="margin-top:2rem">Le test heure par heure</h2>
-  <p>Votre parc rejoue cinq années de météo et de consommation réelles (2021 à 2025). L’hydrogène est produit seulement quand il y a du surplus.</p>
+  <p>Votre parc rejoue cinq années de météo et de consommation réelles (2021 à 2025). L’hydrogène est produit seulement quand il y a du surplus. Passez la souris sur un titre de colonne (signalé par ⓘ) ou sur les cases du bandeau pour savoir ce que c’est et comment c’est calculé.</p>
   <div class="panel scroll"><table id="yt"></table></div>
 
   <h2 style="margin-top:2rem">Pourquoi ça ne tient pas ?</h2>
@@ -122,6 +130,43 @@ const PRODS = [['nuc','Nucléaire',0,120,1],['sol','Solaire',0,350,1],['won','É
 const FLEX = [['bat','Batteries et STEP',0,100,1],['dr','Consommation effaçable aux heures de déficit',0,40,1],['imp','Imports accordés aux heures de déficit',0,40,1]];
 const NAMES = {nuc:'Nucléaire',hydro:'Hydraulique',wind:'Éolien',solar:'Solaire',bio:'Bioénergies et autres renouvelables',gas:'Gaz'};
 const LNAMES = {nuc:'Nucléaire',solar:'Solaire au sol',wind_fp:'Éolien, surface occupée',wind_sp:'Éolien, périmètre des parcs',hydro:'Hydraulique',bio:'Bioénergies',gas:'Gaz de secours'};
+const TIPS = {
+  annee:{t:'Année rejouée', d:'Le simulateur reprend la météo et la consommation réelles de cette année (vent, soleil, pluie, froid) et leur applique votre parc de production.'},
+  manque:{t:'Énergie manquante', d:'Électricité qu’on n’a pas pu fournir sur l’année : ni la production, ni les batteries, ni l’effacement, ni les imports, ni les centrales de secours ne suffisaient.', f:'Somme, heure par heure, de max(0 ; consommation − tout ce qui est disponible), exprimée en TWh.'},
+  heures:{t:'Heures de déficit', d:'Nombre d’heures de l’année où il manquait de l’électricité, même un peu. Une année compte 8 760 heures.', f:'Nombre d’heures où le manque restant est supérieur à zéro.'},
+  pointe:{t:'Secours à la pointe', d:'La plus grande puissance qu’il aurait fallu demander aux centrales de secours pour ne jamais manquer, une fois utilisés les batteries, l’effacement et les imports. À comparer au parc de gaz actuel, environ 12 GW.', f:'Maximum, sur l’année, de (consommation − production − batteries − effacement − imports), en GW.'},
+  secours:{t:'Secours utilisé', d:'Électricité que les centrales de secours ont réellement produite dans la simulation, dans la limite de leur puissance. C’est un plancher : en réalité ces centrales tournent aussi pour d’autres raisons.', f:'Somme, heure par heure, de min(manque restant ; puissance de secours), en TWh.'},
+  imports:{t:'Imports', d:'Électricité importée aux heures de déficit, dans la limite des imports que vous avez accordés avec le curseur. Rien ne garantit que les voisins aient de l’électricité à vendre à ce moment-là.', f:'Somme, heure par heure, de min(manque restant ; imports accordés), en TWh.'},
+  hydrogene:{t:'Hydrogène produit', d:'Électricité absorbée par les électrolyseurs, qui ne fonctionnent que sur du surplus : quand la production dépasse la consommation et que les batteries sont pleines. Le chiffre est comparé à la consommation d’hydrogène que vous avez réglée.', f:'Somme, heure par heure, de min(surplus restant ; puissance des électrolyseurs ; quota restant). Puissance des électrolyseurs = consommation d’hydrogène ÷ (8 760 h × taux de charge).'},
+  electro:{t:'Électrolyseurs', d:'Nombre d’heures de l’année où les électrolyseurs fonctionnent. Moins ils tournent, plus leur coût d’installation pèse sur chaque kilo d’hydrogène (le coût n’est pas calculé ici).', f:'Nombre d’heures où du surplus a été absorbé par les électrolyseurs.'},
+  surplus:{t:'Surplus perdu', d:'Production qui dépasse la consommation et que rien n’absorbe : batteries pleines, électrolyseurs saturés, et pas d’export dans cette simulation. Dans la réalité, la France en exporte une bonne partie.', f:'Somme, heure par heure, de la production excédentaire non absorbée, en TWh.'},
+  pire:{t:'Pire année', d:'On refait la simulation sur chacune des cinq années puis on garde la pire. Une année facile ne prouve rien, c’est pourquoi on regarde la plus difficile.', f:'Maximum, sur 2021-2025, du nombre d’heures de déficit.'},
+  verdict:{t:'Test heure par heure', d:() => 'On rejoue cinq années de météo et de consommation (2021 à 2025) avec votre parc. Le verdict repose sur la pire année : « Tient l’année » jusqu’à ' + PA.seuils_verdict_heures.tient + ' h de déficit, « de justesse » jusqu’à ' + PA.seuils_verdict_heures.justesse + ' h, « Ne tient pas » au-delà. Ces seuils sont un choix de ce site.', f:'Deuxième ligne : même test avec 28 GW d’imports et 15 GW d’effacement, les hypothèses de RTE.'},
+  bilan:{t:'Bilan annuel', d:'Ce que le parc produit sur l’année, hors centrales de secours, moins ce que le pays consomme. Un bilan positif ne garantit pas que l’année tienne : il faut aussi que la production arrive au bon moment.', f:'(nucléaire + hydraulique + éolien + solaire + autres) − consommation, en TWh. Chaque filière : puissance × 8,76 × facteur de charge.'},
+  emis:{t:'Émissions en cycle de vie', d:'Gaz à effet de serre émis sur toute la vie des installations (fabrication comprise), pas seulement à l’usage. La fourchette vient du gaz de secours : compté à zéro (gaz décarboné) ou comme du gaz fossile.', f:'Pour chaque filière, production (TWh) × émissions (g CO₂e/kWh), puis somme. Les valeurs sont modifiables dans « Les hypothèses ».'},
+  terrain:{t:'Terrain', d:'Surface mobilisée par la production d’électricité seulement : ni réseau, ni installations en mer. L’éolien peut être compté en surface réellement occupée ou en périmètre des parcs.', f:'Pour chaque filière, production (TWh) × surface par TWh (ha), convertie en km². Valeurs modifiables dans « Les hypothèses ».'},
+  rythme:{t:'Rythme de construction', d:'Ce qu’il faudrait installer chaque année entre 2026 et 2050 pour atteindre votre parc, comparé au record annuel observé depuis 2012.', f:'(puissance choisie − puissance de 2025) ÷ 24 ans. Pour le nucléaire : (puissance choisie − parc existant en 2050) ÷ puissance d’un EPR2, soit le nombre de réacteurs neufs.'}
+};
+const TIPKEY = {'Test heure par heure':'verdict', 'Bilan annuel':'bilan', 'Émissions (cycle de vie)':'emis', 'Terrain':'terrain', 'Rythme à tenir jusqu’en 2050':'rythme'};
+const th = (k,l) => '<th data-tip="' + k + '" tabindex="0">' + l + '&nbsp;<span class="i" aria-hidden="true">ⓘ</span></th>';
+const tipEl = document.createElement('div'); tipEl.id = 'tip'; tipEl.setAttribute('role','tooltip'); tipEl.hidden = true; document.body.appendChild(tipEl);
+function showTip(el){
+  const x = TIPS[el.dataset.tip]; if(!x) return;
+  const d = typeof x.d === 'function' ? x.d() : x.d;
+  tipEl.innerHTML = '<b>' + x.t + '</b><p>' + d + '</p>' + (x.f ? '<p class="f"><span>Comment c’est calculé</span>' + x.f + '</p>' : '');
+  tipEl.hidden = false;
+  const r = el.getBoundingClientRect(), w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+  const left = Math.min(Math.max(8, r.left), window.innerWidth - w - 8); let top = r.bottom + 8;
+  if(top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 8);
+  tipEl.style.left = left + 'px'; tipEl.style.top = top + 'px';
+}
+const hideTip = () => { tipEl.hidden = true; };
+document.addEventListener('mouseover', e => { const t = e.target.closest('[data-tip]'); t ? showTip(t) : hideTip(); });
+document.addEventListener('focusin', e => { const t = e.target.closest('[data-tip]'); t ? showTip(t) : hideTip(); });
+document.addEventListener('focusout', hideTip);
+document.addEventListener('click', e => { const t = e.target.closest('[data-tip]'); t ? showTip(t) : hideTip(); });
+window.addEventListener('scroll', hideTip, {passive:true});
+
 let NS, snap = true, D, F, HR, PA, P, REF, charts = {}, PR = [], raf = 0, windMode = 'fp', last, rec = {};
 
 const slider = (id,label,min,max,step,unit,c,hint) =>
@@ -251,7 +296,7 @@ function compute(){
   const prodNoTh = I.totalTWh - I.th, diff = prodNoTh - S.cons;
   const dS = (S.g.sol - rec.solNow)/YEARS_TO_2050, dW = (S.g.won + S.g.wof - rec.windNow)/YEARS_TO_2050, ex = num('exist'), newN = Math.max(0, S.g.nuc - ex), epr = newN/num('epr');
   const nucTxt = snap ? 'Parc actuel : rien à construire' : S.g.nuc < ex ? 'Ferme ' + nf(ex - S.g.nuc) + ' GW du parc existant' : (newN < 0.5 ? 'Aucun réacteur neuf' : nf(epr,0) + ' EPR2 neufs, un tous les ' + nf(15*12/epr,0) + ' mois sur 15 ans');
-  const card = (t,v,s,c) => '<div class="card"><div class="t">' + t + '</div><div class="v ' + (c||'') + '">' + v + '</div><div class="s">' + s + '</div></div>';
+  const card = (t,v,s,c) => '<div class="card" data-tip="' + (TIPKEY[t] || '') + '" tabindex="0"><div class="t">' + t + '</div><div class="v ' + (c||'') + '">' + v + '</div><div class="s">' + s + '</div></div>';
   $('bar').innerHTML =
     card('Test heure par heure', cls[0], 'Pire année : ' + nf(worst.hours) + ' h, ' + nf(worst.uns/1000,2) + ' TWh manquants. <span id="v1sub"></span>', cls[1]) +
     card('Bilan annuel', (diff >= 0 ? '+' : '−') + nf(Math.abs(diff)) + ' TWh', nf(prodNoTh) + ' produits (hors secours) pour ' + nf(S.cons) + ' consommés') +
@@ -264,7 +309,7 @@ function compute(){
   const vars = [['Tel que réglé', worst], [impAlt ? 'Avec 28 GW d’imports (hypothèse de RTE)' : 'Sans imports', worstOf({...S, g:{...S.g, imp:impAlt}})],
     [drAlt ? 'Avec 15 GW de consommation effaçable' : 'Sans effacement de consommation', worstOf({...S, g:{...S.g, dr:drAlt}})], ['Avec 28 GW d’imports et 15 GW d’effacement (hypothèses de RTE)', rB]];
   if(!S.nucYear) vars.push(['Tel que réglé, avec les arrêts nucléaires observés (test de résistance)', worstOf({...S, nucYear:true})]);
-  $('sens').innerHTML = '<tr><th>Hypothèse</th><th>Pire année : heures de déficit</th><th>Énergie manquante</th></tr>' + vars.map(([l,r]) => '<tr><td>' + l + '</td><td>' + nf(r.hours) + ' h</td><td>' + nf(r.uns/1000,2) + ' TWh</td></tr>').join('');
+  $('sens').innerHTML = '<tr><th>Hypothèse</th>' + th('pire','Pire année : heures de déficit') + th('manque','Énergie manquante') + '</tr>' + vars.map(([l,r]) => '<tr><td>' + l + '</td><td>' + nf(r.hours) + ' h</td><td>' + nf(r.uns/1000,2) + ' TWh</td></tr>').join('');
   const c2 = rB.hours <= thr.tient ? ['Tient l’année','ok'] : rB.hours <= thr.justesse ? ['Tient de justesse','mid'] : ['Ne tient pas','bad'];
   $('v1sub').innerHTML = 'Avec imports et effacement de RTE : <b class="' + c2[1] + '">' + c2[0] + '</b> (' + nf(rB.hours) + ' h)';
   const m0 = $('m0note'); const isM0 = document.querySelector('#presets button[aria-pressed="true"]')?.textContent === 'RTE M0';
@@ -273,7 +318,7 @@ function compute(){
   drawCharts(S, I);
   $('ctot').textContent = 'Total : ' + nf(S.cons) + ' TWh (dont ' + nf(S.aut) + ' TWh d’agriculture, branche énergie et pertes de réseau, calculés)';
   $('ptot').textContent = 'Production : ' + nf(I.totalTWh) + ' TWh dont ' + nf(I.th) + ' TWh de secours en moyenne';
-  let h = '<tr><th>Année</th><th>Manque</th><th>Heures de déficit</th><th>Secours à la pointe</th><th>Secours utilisé</th><th>Imports</th><th>Hydrogène produit</th><th>Électrolyseurs</th><th>Surplus perdu</th></tr>';
+  let h = '<tr>' + th('annee','Année') + th('manque','Manque') + th('heures','Heures de déficit') + th('pointe','Secours à la pointe') + th('secours','Secours utilisé') + th('imports','Imports') + th('hydrogene','Hydrogène produit') + th('electro','Électrolyseurs') + th('surplus','Surplus perdu') + '</tr>';
   ys.forEach((y,i) => { const r = R[i];
     h += '<tr><td>' + y + '</td><td>' + nf(r.uns/1000,2) + ' TWh</td><td>' + nf(r.hours) + ' h</td><td>' + nf(r.maxDef,1) + ' GW</td><td>' + nf(r.th/1000,1) + ' TWh</td><td>' + nf(r.im/1000,1) + ' TWh</td><td>' + nf(r.h2/1000,1) + ' sur ' + nf(S.u.h2) + ' TWh</td><td>' + nf(r.elH) + ' h</td><td>' + nf(r.curt/1000,1) + ' TWh</td></tr>'; });
   $('yt').innerHTML = h;
