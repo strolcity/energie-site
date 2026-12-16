@@ -1,3 +1,5 @@
+/* Bandeau de navigation commun : à modifier ici pour toutes les pages à la fois. */
+(function(){
   var I = {
     home:'<svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-5h4v5"/></svg>',
     bilan:'<svg viewBox="0 0 24 24"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/><path d="M3 20.5h18"/></svg>',
@@ -16,3 +18,10 @@
     ['moi-ministre.html','Moi, ministre',I.min,'#8a3f9a'],
     ['ministre.html','Un réacteur en moins',I.reac,'#c99a10']
   ];
+  var cur = location.pathname.split('/').pop() || 'index.html';
+  var h = document.createElement('header'); h.className = 'topnav';
+  h.innerHTML = '<nav aria-label="Navigation principale">' + pages.map(function(p){
+    return '<a href="' + p[0] + '" style="--c:' + p[3] + '"' + (cur === p[0] ? ' aria-current="page"' : '') + '><span class="ic">' + p[2] + '</span><span>' + p[1] + '</span></a>';
+  }).join('') + '</nav>';
+  document.body.insertBefore(h, document.body.firstChild);
+})();
