@@ -89,6 +89,8 @@ Chart.defaults.font.family = '"Archivo",system-ui,sans-serif';
 Chart.defaults.animation = false;
 
 /* ---- Trajectoires du plan PCF (annexe technique, TWh) ---- */
+/* Valeurs en dur = repli si data/processed/electrification_trajectoires.json est absent
+   (script scripts/build_pcf_electrification.py). Si le JSON existe, il prime. */
 const ANS = [2022,2025,2030,2035,2040,2045,2050];
 const TRAJ = {
   'Transports':      [14, 17, 36, 81, 128, 162, 168],
@@ -99,13 +101,38 @@ const TRAJ = {
   'Ferroviaire':     [11.8, 12, 14, 17, 20, 22, 23.8],
   'Tertiaire (est.)':[24, 26, 32, 40, 47, 53, 58]
 };
+const COULEURS = ['#dd005a','#00a6dd','#1f2f8a','#e08a2e','#d98e04','#4d903e','#a1c629'];
 
-new Chart('c1', {type:'line', data:{labels:ANS, datasets:Object.entries(TRAJ).map(([k,v],i) => ({
-  label:k, data:v, borderColor:['#dd005a','#00a6dd','#1f2f8a','#e08a2e','#d98e04','#4d903e','#a1c629'][i],
-  borderWidth:i < 3 ? 3 : 2, pointRadius:3, borderDash:i === 6 ? [5,4] : undefined
-}))}, options:{maintainAspectRatio:false, interaction:{mode:'nearest', intersect:false},
+let annees = ANS, traj = TRAJ;
+new Chart('c1', {type:'line', data:{labels:ANNEES(), datasets:datasets()}, options:opts()});
+function ANNEES(){ return annees; }
+function datasets(){
+  return Object.entries(traj).map(([k,v],i) => ({
+    label:k, data:v, borderColor:COULEURS[i % COULEURS.length],
+    borderWidth:i < 3 ? 3 : 2, pointRadius:3, borderDash:k.includes('est') ? [5,4] : undefined
+  }));
+}
+function opts(){ return {maintainAspectRatio:false, interaction:{mode:'nearest', intersect:false},
   scales:{x:{title:{display:true,text:'année'}}, y:{title:{display:true,text:'TWh/an'}}},
-  plugins:{legend:{position:'bottom'}, tooltip:{callbacks:{label:c => c.dataset.label + ' ' + c.label + ' : ' + nf(c.parsed.y,1) + ' TWh'}}}}});
+  plugins:{legend:{position:'bottom'}, tooltip:{callbacks:{label:c => c.dataset.label + ' ' + c.label + ' : ' + nf(c.parsed.y,1) + ' TWh'}}}}; }
+
+/* Rechargement des trajectoires depuis le JSON du pipeline si disponible */
+fetch('data/processed/electrification_trajectoires.json')
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(j => {
+    if (j.annees) annees = j.annees;
+    const t = {};
+    Object.entries(j.trajectoires || {}).forEach(([k,v]) => { t[k] = v.valeurs; });
+    if (Object.keys(t).length) {
+      traj = t;
+      const ch = Chart.getChart('c1');
+      ch.data.labels = annees;
+      ch.data.datasets = datasets();
+      ch.update();
+      console.info('Trajectoires chargées depuis electrification_trajectoires.json');
+    }
+  })
+  .catch(() => console.info('JSON des trajectoires absent : valeurs en dur utilisées.'));
 
 /* ---- Facteurs (annexe + facteurs officiels) ---- */
 const F = {
