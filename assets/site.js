@@ -8,6 +8,7 @@
     reac:'<svg viewBox="0 0 24 24"><path d="M7.5 21c.9-3.6.9-6.2-.2-9.2.1-3.9 1.7-6.7 2.9-8.8h3.6c1.2 2.1 2.8 4.9 2.9 8.8-1.1 3-1.1 5.6-.2 9.2z"/><path d="M3 21h18"/></svg>',
     pointe:'<svg viewBox="0 0 24 24"><path d="M3 17l4-6 4 3 4-8 4 5"/><path d="M3 21h18"/></svg>',
     elec:'<svg viewBox="0 0 24 24"><path d="M13 2 5 13h5l-2 9 9-12h-5z"/></svg>'
+    simu:'<svg viewBox="0 0 24 24"><path d="M4 17l4-6 4 3 4-8 4 5"/><path d="M3 21h18"/><circle cx="12" cy="5" r="1.5"/></svg>'
   };
   var pages = [
     ['index.html','Accueil',I.home,'#3a4fb5'],
@@ -16,7 +17,8 @@
     ['pointe.html','Le soir à 19 h',I.pointe,'#b5483a'],
     ['electrification.html','Électrification',I.elec,'#2e7d4f'],
     ['moi-ministre.html','Moi, ministre',I.min,'#8a3f9a'],
-    ['ministre.html','Un réacteur en moins',I.reac,'#c99a10']
+    ['ministre.html','Un réacteur en moins',I.reac,'#c99a10'],
+    ['simulateur.html','Le simulateur',I.simu,'#6e2c7b']
   ];
   var cur = location.pathname.split('/').pop() || 'index.html';
   var h = document.createElement('header'); h.className = 'topnav';
