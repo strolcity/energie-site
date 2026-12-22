@@ -77,9 +77,10 @@ footer{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--line);color
 
   <div class="two">
     <section class="panel" aria-label="Consommation">
-      <h2>Consommation d’électricité</h2>
+      <h2>D’où viennent les TWh ? Trajectoire de la consommation</h2>
+      <div class="chart" style="height:20rem"><canvas id="cc" role="img" aria-label="Consommation d’électricité par usage, d’aujourd’hui à 2050, selon le scénario sélectionné"></canvas></div>
+      <p class="note" id="ctrNote"></p>
       <div class="btns" id="traj"></div>
-      <div class="chart"><canvas id="cc" role="img" aria-label="Consommation par usage"></canvas></div>
       <div id="uses"></div>
       <div class="tot" id="ctot"></div>
     </section>
@@ -102,9 +103,8 @@ footer{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--line);color
 
   <div class="warn"><p><strong>Ce que suppose ce simulateur.</strong> La France est isolée, sauf les imports que vous accordez. La consommation reprend la forme des années passées, mise à l’échelle ; l’hydrogène en est retiré et traité comme demande pilotable. Éolien, solaire et hydraulique reprennent la forme des années passées, rapportée au facteur de charge choisi : la variation d’une année à l’autre est conservée. Le nucléaire reprend la forme moyenne des cinq années (saisonnalité conservée, mais pas les arrêts exceptionnels de 2022), sauf si vous cochez la case dans les hypothèses. L’effacement de consommation est supposé sans report. Les batteries et les STEP sont regroupées avec une autonomie unique. Les coûts ne sont pas encore calculés : RTE annonce son analyse économique pour début 2027.</p></div>
 
-  <details><summary>D’où viennent les TWh ? La décarbonation secteur par secteur (plan PCF)</summary>
-    <p class="note">Chaque bascule hors des fossiles ajoute des TWh à l’année et des GW à la pointe du soir d’hiver. C’est ce qui remplit les curseurs de consommation ci-dessus dans le scénario PCF. Les trajectoires sont chargées depuis le pipeline (<code>data/processed/electrification_trajectoires.json</code>, script <code>scripts/build_pcf_electrification.py</code>) ; si le fichier est absent, les valeurs de l’annexe servent de repli.</p>
-    <div class="panel chart" style="height:20rem"><canvas id="ctr" role="img" aria-label="Consommation électrique par secteur, 2022 à 2050, plan PCF"></canvas></div>
+  <details><summary>Le détail du plan PCF, secteur par secteur (annexe technique)</summary>
+    <p class="note">Chaque bascule hors des fossiles ajoute des TWh à l’année et des GW à la pointe du soir d’hiver. C’est ce qui remplit les curseurs de consommation dans le scénario PCF (voir le graphique de trajectoire en haut de page). Les trajectoires sont chargées depuis le pipeline (<code>data/processed/electrification_trajectoires.json</code>, script <code>scripts/build_pcf_electrification.py</code>) ; si le fichier est absent, les valeurs de l’annexe servent de repli.</p>
     <div class="panel scroll"><table id="tbl"></table></div>
     <p class="note">Sources : annexe technique Empreinte 2050, tableaux 19 (ventes de véhicules : 13,2 % en 2022, 80,2 % en 2030, 100 % dès 2035), 30 (ferroviaire), 36 (transports), 37 (CO2 transports : 137 → 5 Mt), 60-61 (chauffage : gaz + fioul 156 → 0 TWh, fioul résidentiel à zéro dès 2031), 62 (clim : 2 → 3,2 TWh), 140 (industrie : 110 → 245 TWh, CO2 73,2 → 6,4 Mt), 160 (hydrogène : 81,8 TWh PCI ≈ 117 TWh électriques à 70 % de rendement). Le tertiaire est estimé par différence avec le total de 970 TWh : estimation signalée en rouge dans l’esprit du site.</p>
   </details>
@@ -334,15 +334,46 @@ function compute(){
 }
 
 function drawCharts(S, I){
-  const cd = USES.map(([k,l]) => ({label:l, backgroundColor:COL[k], data:[Math.round(S.u[k])], stack:'s'})).concat([{label:'Agriculture, branche énergie, pertes', backgroundColor:COL.aut, data:[Math.round(S.aut)], stack:'s'}]);
   const pd = [['nuc','Nucléaire',S.prod.nuc],['hyd','Hydraulique',S.prod.hyd],['won','Éolien terrestre',S.prod.won],['wof','Éolien en mer',S.prod.wof],['sol','Solaire',S.prod.sol],['oth','Autres renouvelables',S.prod.oth],['the','Secours (moyenne)',I.th]]
     .map(([k,l,v]) => ({label:l, backgroundColor:COL[k], data:[Math.round(v)], stack:'s'}));
-  const max = Math.ceil(Math.max(S.cons, I.totalTWh)*1.1/100)*100;
-  [['cc',cd],['cp',pd]].forEach(([id,ds]) => {
-    if(charts[id]){ charts[id].data.datasets = ds; charts[id].options.scales.y.max = max; charts[id].update(); }
-    else charts[id] = new Chart(id, {type:'bar', data:{labels:['2050'], datasets:ds}, options:{maintainAspectRatio:false, scales:{x:{stacked:true}, y:{stacked:true, max, title:{display:true, text:'TWh'}}},
+  if(charts.cp){ charts.cp.data.datasets = pd; charts.cp.update(); }
+  else charts.cp = new Chart('cp', {type:'bar', data:{labels:['2050'], datasets:pd}, options:{maintainAspectRatio:false, scales:{x:{stacked:true}, y:{stacked:true, title:{display:true, text:'TWh'}}},
       plugins:{legend:{position:'right', labels:{boxWidth:12, font:{size:11}}}, tooltip:{callbacks:{label:c => c.dataset.label + ' : ' + nf(c.parsed.y) + ' TWh'}}}}});
-  });
+  drawTraj(S);
+}
+
+/* Graphique du haut : trajectoire de la consommation, pilotée par le scénario sélectionné.
+   - Scénario PCF : trajectoires sectorielles publiées (annexe, via le pipeline ou repli en dur).
+   - Autres scénarios : interpolation indicative entre la France mesurée et la cible 2050 du preset (trait pointillé). */
+const TRAJ_ANS = [2022,2025,2030,2035,2040,2045,2050], TRAJ_COL = {tra:'#f7a94c',ind:'#dd005a',log:'#00a6dd',h2:'#6e2c7b',num:'#004e8a'};
+let pcfTraj = null;
+function drawTraj(S){
+  const label = (curPreset != null && PR[curPreset]) ? PR[curPreset].name : '';
+  const isPcf = label.indexOf('PCF') !== -1 && pcfTraj;
+  let ds, note;
+  if(isPcf){
+    const keys = Object.keys(pcfTraj), cols = ['#f7a94c','#dd005a','#6e2c7b','#00a6dd','#f09848','#6098c8','#a1c629'];
+    ds = keys.map((k,i) => ({label:k, data:pcfTraj[k], borderColor:cols[i % cols.length],
+      borderWidth:i < 2 ? 3 : 2, pointRadius:2, borderDash:k.indexOf('est') !== -1 ? [5,4] : undefined}));
+    note = 'Trajectoires sectorielles publiées du plan PCF (annexe technique Empreinte 2050). Le pointillé est une estimation par différence.';
+  } else {
+    const base = PR[0] ? PR[0].cons : null;
+    const annees = TRAJ_ANS;
+    ds = USES.map(([k]) => {
+      const a = base ? base[k] : 0, b = S.u[k];
+      return {label:label === 'France ' + last ? k : k, data:annees.map((x,i) => Math.round((a + (b - a)*i/(annees.length - 1))*10)/10),
+        borderColor:TRAJ_COL[k], borderWidth:2, pointRadius:2, borderDash:[5,4]};
+    });
+    note = label === 'France ' + last
+      ? 'Interpolation indicative (pointillés) entre la consommation mesurée d’aujourd’hui et elle-même : le scénario « France » est le présent, pas une trajectoire.'
+      : 'Interpolation indicative (pointillés) entre la France mesurée et la cible 2050 du scénario « ' + label + ' ». Ces scénarios ne publient pas de trajectoire sectorielle année par année : seules les valeurs 2050 sont sourcées.';
+  }
+  $('ctrNote').textContent = note;
+  if(charts.cc){ charts.cc.data.labels = TRAJ_ANS; charts.cc.data.datasets = ds; charts.cc.update(); }
+  else charts.cc = new Chart('cc', {type:'line', data:{labels:TRAJ_ANS, datasets:ds},
+    options:{maintainAspectRatio:false, interaction:{mode:'nearest', intersect:false},
+    scales:{x:{title:{display:true,text:'année'}}, y:{title:{display:true,text:'TWh/an'}}},
+    plugins:{legend:{position:'bottom', labels:{boxWidth:12, font:{size:11}}}, tooltip:{callbacks:{label:c => c.dataset.label + ' ' + c.label + ' : ' + nf(c.parsed.y,1) + ' TWh'}}}}});
 }
 
 function setup(){
@@ -383,7 +414,7 @@ function setup(){
   buildPresets(); prepHourly(); applyPreset(0);
   $('foot').innerHTML = '<p><strong>Sources.</strong> ' + D.rte2026.source + ' ; RTE, production annuelle, parc installé et éCO2mix via ODRÉ (Licence Ouverte 2.0) ; ' + D.pcf.source + ' ; PCF, Empreinte 2050, annexe technique V1 (2023), tableaux 19, 30, 36, 37, 60-62, 140, 160. Surfaces : Lovering et al., PLOS ONE 17(7), 2022. Émissions : GIEC, 5ᵉ rapport (à vérifier).</p>';
   // Trajectoires sectorielles du plan PCF (bloc "D'où viennent les TWh ?")
-  const ANS = [2022,2025,2030,2035,2040,2045,2050], TC = ['#dd005a','#00a6dd','#1f2f8a','#e08a2e','#d98e04','#4d903e','#a1c629'];
+  const ANS = [2022,2025,2030,2035,2040,2045,2050];
   let annees = ANS, traj = {
     'Transports':[14,17,36,81,128,162,168], 'Industrie':[110,116,143,173,198,223,245],
     'Hydrogène (élec)':[0,1,12,31,51,66,81], 'Chauffage + ECS':[56,57,62,66,69,72,75],
@@ -393,17 +424,9 @@ function setup(){
   fetch('data/processed/electrification_trajectoires.json').then(r => { if(!r.ok) throw 0; return r.json(); }).then(j => {
     if(j.annees) annees = j.annees;
     const t = {}; Object.entries(j.trajectoires || {}).forEach(([k,v]) => t[k] = v.valeurs);
-    if(Object.keys(t).length){ traj = t; drawTraj(); buildTbl(); }
+    if(Object.keys(t).length){ traj = t; pcfTraj = t; update(); buildTbl(); }
   }).catch(() => {});
-  function drawTraj(){
-    const ds = Object.entries(traj).map(([k,v],i) => ({label:k, data:v, borderColor:TC[i % TC.length],
-      borderWidth:i < 3 ? 3 : 2, pointRadius:3, borderDash:k.includes('est') ? [5,4] : undefined}));
-    if(charts.ctr){ charts.ctr.data.labels = annees; charts.ctr.data.datasets = ds; charts.ctr.update(); }
-    else charts.ctr = new Chart('ctr', {type:'line', data:{labels:annees, datasets:ds},
-      options:{maintainAspectRatio:false, interaction:{mode:'nearest', intersect:false},
-      scales:{x:{title:{display:true,text:'année'}}, y:{title:{display:true,text:'TWh/an'}}},
-      plugins:{legend:{position:'bottom', labels:{boxWidth:12, font:{size:11}}}, tooltip:{callbacks:{label:c => c.dataset.label + ' ' + c.label + ' : ' + nf(c.parsed.y,1) + ' TWh'}}}}});
-  }
+  pcfTraj = traj;
   function buildTbl(){
     const get = (k,a) => { const v = traj[k]; if(!v) return '—'; const i = annees.indexOf(a); return v[i] != null ? nf(v[i],1) : '—'; };
     const line = (k,a1,a2,a3,a4,co2) => '<tr><td>' + k + '</td><td class="n">' + get(k,a1) + '</td><td class="n">' + get(k,a2) + '</td><td class="n">' + get(k,a3) + '</td><td class="n">' + get(k,a4) + '</td><td class="n">' + co2 + '</td></tr>';
@@ -417,8 +440,7 @@ function setup(){
       line('Tertiaire (est.)',2022,2030,2040,2050,'—') +
       '<tr><td><b>Total plan PCF</b></td><td class="n">468</td><td class="n">—</td><td class="n">—</td><td class="n">970</td><td class="n">neutralité carbone</td></tr>';
   }
-  drawTraj(); buildTbl();
-  document.querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => { if(d.open && charts.ctr) charts.ctr.resize(); }));
+  buildTbl();
 }
 
 (async function(){
