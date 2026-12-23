@@ -175,7 +175,7 @@ document.addEventListener('focusout', hideTip);
 document.addEventListener('click', e => { const t = e.target.closest('[data-tip]'); t ? showTip(t) : hideTip(); });
 window.addEventListener('scroll', hideTip, {passive:true});
 
-let NS, snap = true, D, F, HR, PA, P, REF, charts = {}, PR = [], raf = 0, windMode = 'fp', last, rec = {}, curPreset = null;
+let NS, snap = true, D, F, HR, PA, P, REF, charts = {}, PR = [], raf = 0, windMode = 'fp', last, rec = {}, curPreset = null, autExtra = null;
 
 const slider = (id,label,min,max,step,unit,c,hint) =>
   '<div class="sl" style="--c:' + c + '"><div class="top"><label for="' + id + '"><span class="sw"></span>' + label + '</label><b id="' + id + '_o"></b></div>' +
@@ -207,16 +207,16 @@ function buildPresets(){
       cons:mu, gw:{nuc:c.nuc, sol:c.solar - c.solar_dont_equilibrage, won:c.wind_on - c.wind_on_dont_equilibrage, wof:c.wind_off, hyd:c.hydro, the:f.thermique_neuf, bat:f.batteries + f.step, dr:15, imp:0},
       twh:{nuc:tw('nuc'), sol:tw('solar'), won:tw('wind_on'), wof:tw('wind_off'), hyd:tw('hydro')}, oth:0}); });
   const C = D.pcf, cg = C.puissance_2050_gw;
-  // Secteurs détaillés par l'annexe technique (TWh). Ils ne couvrent qu'une partie des 970 TWh
-  // annoncés par le plan : le résidu (autres usages, agriculture, branche énergie, pertes) est
-  // réparti au prorata pour que le total du simulateur retombe sur la cible de 970 TWh.
+  // Secteurs détaillés par l'annexe technique (TWh), repris tels quels sur les curseurs.
+  // Ils ne couvrent qu'une partie des 970 TWh annoncés par le plan : le résidu (autres usages,
+  // agriculture, branche énergie, pertes) est placé dans la ligne « agriculture, branche énergie,
+  // pertes » du total (autExtra), sans modifier les valeurs publiées.
   const annex = {tra:168, ind:245, h2:117, log:136, num:5};
   const sAnnex = Object.values(annex).reduce((a,b) => a + b, 0);
-  const fPcf = (970/(1 + PA.autres_usages_ratio.v))/sAnnex;
-  const consPcf = {}; for(const k in annex) consPcf[k] = Math.round(annex[k]*fPcf*10)/10;
+  const autExtra = Math.round((970 - sAnnex)*10)/10;
   PR.push({name:'Plan PCF 2023',
-    note:'Base : annexe technique V1 (2023) — transports 168 TWh (tab. 36), industrie 245 (tab. 140), hydrogène, carburants de synthèse et captage 117 (tab. 160, PCI converti à 70 %), logements et tertiaire 136 (chauffage + ECS 75, tab. 60-61 ; tertiaire estimé par différence ; clim 3,2, tab. 62). Ces secteurs détaillés ne couvrent qu’environ 690 des 970 TWh du plan : le résidu (usages non détaillés, agriculture, branche énergie, pertes) est réparti au prorata (× ' + nf(fPcf,2) + ') pour que le total retombe sur 970 TWh — à réviser avec la révision du plan du 14 décembre 2026. Puissances publiées ; seul le solaire (218 TWh) l’est en production, le reste utilise les facteurs de charge ci-dessous. Le plan garde les centrales à gaz (alimentées en biogaz) pour les pointes extrêmes et double les STEP, sans donner de puissance : on retient ici, par hypothèse, le parc thermique actuel (17 GW) et des STEP doublées (10 GW).',
-    cons:consPcf, gw:{nuc:cg.nuc, sol:cg.solar, won:cg.wind_terrestre, wof:cg.wind_mer, hyd:g('hydraulique').parc_fin_mw[y]/1000 + cg.hydro_en_plus, the:17, bat:10, dr:0, imp:0},
+    note:'Curseurs calés sur l’annexe technique V1 (2023) : transports 168 TWh (tab. 36, ferroviaire compris), industrie 245 (tab. 140), hydrogène, carburants de synthèse et captage 117 (tab. 160, PCI converti à 70 %), logements et tertiaire 136 (chauffage + ECS 75, tab. 60-61 ; tertiaire estimé par différence ; clim 3,2, tab. 62), numérique 5. Ces secteurs détaillés couvrent ' + nf(sAnnex) + ' des 970 TWh du plan : le résidu (' + nf(autExtra) + ' TWh : usages non détaillés, agriculture, branche énergie, pertes) apparaît dans le total, à réviser avec la révision du plan du 14 décembre 2026. Puissances publiées ; seul le solaire (218 TWh) l’est en production, le reste utilise les facteurs de charge ci-dessous. Le plan garde les centrales à gaz (alimentées en biogaz) pour les pointes extrêmes et double les STEP, sans donner de puissance : on retient ici, par hypothèse, le parc thermique actuel (17 GW) et des STEP doublées (10 GW).',
+    cons:annex, autExtra, gw:{nuc:cg.nuc, sol:cg.solar, won:cg.wind_terrestre, wof:cg.wind_mer, hyd:g('hydraulique').parc_fin_mw[y]/1000 + cg.hydro_en_plus, the:17, bat:10, dr:0, imp:0},
     twh:{sol:C.production_solaire_2050_twh}, oth:g('bioenergies').production_twh[y]});
   PR.forEach((p,i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = p.name; b.onclick = () => applyPreset(i); $('presets').appendChild(b); });
 }
@@ -232,7 +232,7 @@ function setCF(p){
 }
 function applyPreset(i){
   const p = PR[i];
-  curPreset = i;
+  curPreset = i; autExtra = p.autExtra != null ? p.autExtra : null;
   document.querySelectorAll('#presets button').forEach((b,j) => b.setAttribute('aria-pressed', j === i));
   for(const k in p.cons) $('u_' + k).value = Math.round(p.cons[k]);
   for(const k in p.gw) $('g_' + k).value = Math.round(p.gw[k]*10)/10;
@@ -243,13 +243,16 @@ function resetPreset(){ if(curPreset != null) applyPreset(curPreset); }
 function applyTraj(key){
   const t = D.rte2026.consommation_par_usage_2050_twh[key];
   $('u_ind').value = t.industrie; $('u_log').value = t.logement_bureaux; $('u_tra').value = t.transports; $('u_h2').value = t.h2_captage; $('u_num').value = t.numerique;
+  autExtra = null; snap = false;
+  document.querySelectorAll('#traj button').forEach(b => b.setAttribute('aria-pressed', b.textContent.indexOf(key === 'sobriete' ? 'Sobriété' : key === 'mediane' ? 'Médiane' : 'Réindustrialisation') === 0));
   $('resetP').hidden = false; $('pnote').textContent = 'Trajectoire appliquée aux usages. Le bouton « ↺ Revenir au scénario sélectionné » restaure le scénario.';
   update();
 }
 
 function state(){
   const u = {}; USES.forEach(([k]) => u[k] = num('u_' + k));
-  const five = Object.values(u).reduce((a,b) => a + b, 0), aut = five*PA.autres_usages_ratio.v, cons = five + aut;
+  const five = Object.values(u).reduce((a,b) => a + b, 0);
+  const aut = autExtra != null ? autExtra : five*PA.autres_usages_ratio.v, cons = five + aut;
   const g = {}; PRODS.concat(FLEX).forEach(([k]) => g[k] = num('g_' + k));
   const cf = k => num('cf_' + k)/100;
   const prod = {nuc:g.nuc*H*cf('nuc'), sol:g.sol*H*cf('sol'), won:g.won*H*cf('won'), wof:g.wof*H*cf('wof'), hyd:g.hyd*H*cf('hyd'), oth:num('oth')};
@@ -332,7 +335,7 @@ function compute(){
   m0.style.display = isM0 ? 'block' : 'none';
   if(isM0) m0.innerHTML = '<strong>Point de repère.</strong> Pour M0, RTE chiffre le gaz de bouclage en puissance à environ 70 TWh PCI (page 52 de l’actualisation), soit de l’ordre de 30 à 40 TWh d’électricité avec un rendement de 45 à 55 % (hypothèse de ma part). Ici, le secours consomme de ' + nf(Math.min(...R.map(r => r.th))/1000) + ' à ' + nf(Math.max(...R.map(r => r.th))/1000) + ' TWh selon l’année : le simulateur est plus exigeant que RTE.';
   drawCharts(S, I);
-  $('ctot').textContent = 'Total : ' + nf(S.cons) + ' TWh (dont ' + nf(S.aut) + ' TWh d’agriculture, branche énergie et pertes de réseau, calculés)';
+  $('ctot').textContent = 'Total : ' + nf(S.cons) + ' TWh (dont ' + nf(S.aut) + ' TWh d’agriculture, branche énergie et pertes de réseau' + (autExtra != null ? ', fixés ici pour atteindre la cible du plan' : ', calculés au prorata') + ')';
   $('ptot').textContent = 'Production : ' + nf(I.totalTWh) + ' TWh dont ' + nf(I.th) + ' TWh de secours en moyenne';
   let h = '<tr>' + th('annee','Année') + th('manque','Manque') + th('heures','Heures de déficit') + th('pointe','Secours à la pointe') + th('secours','Secours utilisé') + th('imports','Imports') + th('hydrogene','Hydrogène produit') + th('electro','Électrolyseurs') + th('surplus','Surplus perdu') + '</tr>';
   ys.forEach((y,i) => { const r = R[i];
@@ -389,8 +392,9 @@ function setup(){
   rec = {solNow:F.filieres.solaire.parc_fin_mw[last]/1000, windNow:F.filieres.eolien.parc_fin_mw[last]/1000, solRec:hist('solaire'), windRec:hist('eolien')};
   const med = D.rte2026.consommation_par_usage_2050_twh;
   const hint = {ind:'industrie', log:'logement_bureaux', tra:'transports', h2:'h2_captage', num:'numerique'};
+  const h2Hint = 'Produit par les électrolyseurs uniquement quand il y a du surplus, pour l’acier, la chimie, les carburants de synthèse (avion, bateau) et le captage du CO₂. Il peut aussi alimenter des bus ou des trains H2, en marge. Il ne sert pas aux centrales de secours : dans cette simulation, elles ont leur propre énergie (gaz décarboné) — refaire électricité → hydrogène → électricité coûterait environ deux tiers de l’énergie au passage.';
   $('uses').innerHTML = USES.map(([k,l,a,b]) => slider('u_' + k, l, a, b, 1, 'TWh', COL[k],
-    'RTE 2050 : sobriété ' + nf(med.sobriete[hint[k]]) + ' · médiane ' + nf(med.mediane[hint[k]]) + ' · réindustrialisation ' + nf(med.reindustrialisation_profonde[hint[k]]))).join('');
+    k === 'h2' ? h2Hint : 'RTE 2050 : sobriété ' + nf(med.sobriete[hint[k]]) + ' · médiane ' + nf(med.mediane[hint[k]]) + ' · réindustrialisation ' + nf(med.reindustrialisation_profonde[hint[k]]))).join('');
   $('prods').innerHTML = PRODS.map(([k,l,a,b,s]) => slider('g_' + k, l, a, b, s, 'GW', COL[k], '')).join('') +
     '<h3 style="margin:1rem 0 0;font-size:.95rem">Flexibilités</h3>' + FLEX.map(([k,l,a,b,s]) => slider('g_' + k, l, a, b, s, 'GW', '#80868b', '')).join('') +
     '<div class="btns"><button type="button" id="impRte">Accorder les imports de RTE (28 GW)</button></div><p class="note">Dans ses mix 2050, RTE suppose environ 28 GW de capacité d’import et 32 GW d’export. Rien ne garantit que les voisins aient de l’électricité à vendre quand la France en manque.</p>';
@@ -411,7 +415,7 @@ function setup(){
   $('windmode').querySelectorAll('button').forEach(b => b.onclick = () => { windMode = b.dataset.m; $('windmode').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); update(); });
   $('impRte').onclick = () => { $('g_imp').value = 28; snap = false; update(); };
   document.querySelectorAll('input[type=range]').forEach(e => e.addEventListener('input', () => {
-    snap = false;
+    snap = false; autExtra = null;
     if(curPreset != null){
       $('resetP').hidden = false;
       $('pnote').textContent = 'Scénario modifié par vos soins. Le bouton « ↺ Revenir au scénario sélectionné » restaure toutes ses valeurs.';
