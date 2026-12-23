@@ -207,9 +207,16 @@ function buildPresets(){
       cons:mu, gw:{nuc:c.nuc, sol:c.solar - c.solar_dont_equilibrage, won:c.wind_on - c.wind_on_dont_equilibrage, wof:c.wind_off, hyd:c.hydro, the:f.thermique_neuf, bat:f.batteries + f.step, dr:15, imp:0},
       twh:{nuc:tw('nuc'), sol:tw('solar'), won:tw('wind_on'), wof:tw('wind_off'), hyd:tw('hydro')}, oth:0}); });
   const C = D.pcf, cg = C.puissance_2050_gw;
+  // Secteurs détaillés par l'annexe technique (TWh). Ils ne couvrent qu'une partie des 970 TWh
+  // annoncés par le plan : le résidu (autres usages, agriculture, branche énergie, pertes) est
+  // réparti au prorata pour que le total du simulateur retombe sur la cible de 970 TWh.
+  const annex = {tra:168, ind:245, h2:117, log:136, num:5};
+  const sAnnex = Object.values(annex).reduce((a,b) => a + b, 0);
+  const fPcf = (970/(1 + PA.autres_usages_ratio.v))/sAnnex;
+  const consPcf = {}; for(const k in annex) consPcf[k] = Math.round(annex[k]*fPcf*10)/10;
   PR.push({name:'Plan PCF 2023',
-    note:'Répartition de la consommation issue de l’annexe technique V1 (2023) : transports 168 TWh (tab. 36), industrie 245 (tab. 140), hydrogène, carburants de synthèse et captage 117 (tab. 160, PCI converti à 70 %), logements et tertiaire 136 (chauffage + ECS 75, tab. 60-61 ; tertiaire estimé par différence ; clim 3,2, tab. 62). Puissances publiées ; seul le solaire (218 TWh) l’est en production, le reste utilise les facteurs de charge ci-dessous. Le plan garde les centrales à gaz (alimentées en biogaz) pour les pointes extrêmes et double les STEP, sans donner de puissance : on retient ici, par hypothèse, le parc thermique actuel (17 GW) et des STEP doublées (10 GW).',
-    cons:{tra:168, ind:245, h2:117, log:136, num:5}, gw:{nuc:cg.nuc, sol:cg.solar, won:cg.wind_terrestre, wof:cg.wind_mer, hyd:g('hydraulique').parc_fin_mw[y]/1000 + cg.hydro_en_plus, the:17, bat:10, dr:0, imp:0},
+    note:'Base : annexe technique V1 (2023) — transports 168 TWh (tab. 36), industrie 245 (tab. 140), hydrogène, carburants de synthèse et captage 117 (tab. 160, PCI converti à 70 %), logements et tertiaire 136 (chauffage + ECS 75, tab. 60-61 ; tertiaire estimé par différence ; clim 3,2, tab. 62). Ces secteurs détaillés ne couvrent qu’environ 690 des 970 TWh du plan : le résidu (usages non détaillés, agriculture, branche énergie, pertes) est réparti au prorata (× ' + nf(fPcf,2) + ') pour que le total retombe sur 970 TWh — à réviser avec la révision du plan du 14 décembre 2026. Puissances publiées ; seul le solaire (218 TWh) l’est en production, le reste utilise les facteurs de charge ci-dessous. Le plan garde les centrales à gaz (alimentées en biogaz) pour les pointes extrêmes et double les STEP, sans donner de puissance : on retient ici, par hypothèse, le parc thermique actuel (17 GW) et des STEP doublées (10 GW).',
+    cons:consPcf, gw:{nuc:cg.nuc, sol:cg.solar, won:cg.wind_terrestre, wof:cg.wind_mer, hyd:g('hydraulique').parc_fin_mw[y]/1000 + cg.hydro_en_plus, the:17, bat:10, dr:0, imp:0},
     twh:{sol:C.production_solaire_2050_twh}, oth:g('bioenergies').production_twh[y]});
   PR.forEach((p,i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = p.name; b.onclick = () => applyPreset(i); $('presets').appendChild(b); });
 }
